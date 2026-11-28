@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.8-pages (redesign UI/UX) -->
+<!-- Inputin - Catatan Pengeluaran v10.9-pages (redesign UI/UX) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -350,6 +350,11 @@ try {
 .add-fit .date-row .date-field { flex: 1; min-width: 0; min-height: 40px; padding: 6px 12px; }
 .add-fit .by-field { min-height: 44px; }
 </style>
+
+<style>
+/* v10.9 (28 Nov 2026): tanda wajib di label Keterangan */
+.lbl .req { color: var(--danger); }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -393,7 +398,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats' || tab === 'auto'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.8</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.9</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -478,8 +483,8 @@ try {
             <span class="chev">&#9660;</span>
           </button>
 
-          <label class="lbl">Keterangan</label>
-          <input type="text" class="field" v-model="form.note" placeholder="contoh: Beli solar">
+          <label class="lbl">Keterangan <span class="req">*</span></label>
+          <input type="text" class="field" required v-model="form.note" placeholder="contoh: Beli solar">
 
           <div class="date-row">
             <button type="button" class="chip" :class="{ on: form.date === todayStr }" @click="form.date = todayStr">Hari ini</button>
@@ -1361,6 +1366,7 @@ if (!window.Vue) {
         saveErr.value = '';
         if (!form.value.date || !form.value.amount || Number(form.value.amount) <= 0) { saveErr.value = 'Isi tanggal dan jumlah dengan benar.'; return; }
         if (!form.value.category) { saveErr.value = 'Pilih kategori dulu.'; return; }
+        if (!form.value.note || !String(form.value.note).trim()) { saveErr.value = 'Isi keterangan dulu.'; return; }
         saving.value = true;
         if (editingId.value) {
           var editId = editingId.value;

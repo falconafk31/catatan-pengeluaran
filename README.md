@@ -51,7 +51,8 @@ Frontend dan backend terpisah penuh: frontend tidak menyimpan data, semua baca/t
 - UI v10.5 (27 Nov 2026): Lainnya - tombol "Hapus cache" (hapus cache data bulan berjalan `cp_cache` lalu muat ulang dari server; subjudul menampilkan isi cache). Data bulan berjalan memang sudah tersimpan di cache browser sejak v9.4 (tampil instan, lalu data segar menimpa).
 - UI v10.6 (28 Nov 2026): Tambah - kolom Keterangan (catatan) pindah ke kartu pertama tepat di bawah tombol pilih Kategori dan selalu terlihat (sebelumnya tersembunyi di dalam baris lipat "Hari ini - tambah catatan" di bawah tombol Simpan); baris detail tinggal menampilkan tanggal.
 - UI v10.8 (28 Nov 2026): Tambah - tanggal (chip Hari ini/Kemarin + input tanggal) dan Dicatat oleh pindah ke kartu pertama di bawah Keterangan dan selalu terlihat (sebelumnya tanggal tersembunyi di baris lipat di bawah tombol Simpan, pencatat di balik tautan "+ Tambah nama pencatat"); Team 1/2/3 diperkecil; seluruh form Tambah pas 1 layar HP, tombol Simpan paling bawah selalu terlihat.
-- Versi frontend saat ini: **v10.8-pages**.
+- UI v10.9 (28 Nov 2026): Tambah - Keterangan jadi WAJIB diisi: label bertanda * merah, tombol Simpan menolak bila kosong (pesan "Isi keterangan dulu." di atas tombol); berlaku untuk tambah dan ubah.
+- Versi frontend saat ini: **v10.9-pages**.
 
 ### Backend (API)
 
@@ -135,6 +136,7 @@ icon-512.png    Ikon PWA 512px
 | v10.5-pages | 27 Nov 2026 | Lainnya: tombol "Hapus cache" (hapus `cp_cache`, muat ulang dari server, subjudul info cache) |
 | v10.6-pages | 28 Nov 2026 | Tambah: kolom Keterangan pindah ke bawah Kategori, selalu terlihat |
 | v10.8-pages | 28 Nov 2026 | Tambah: tanggal + Dicatat oleh pindah ke kartu pertama di bawah Keterangan, selalu terlihat; Team diperkecil; pas 1 layar |
+| v10.9-pages | 28 Nov 2026 | Tambah: Keterangan wajib diisi (tanda * merah, Simpan menolak bila kosong) |
 
 ## Catatan keamanan
 
