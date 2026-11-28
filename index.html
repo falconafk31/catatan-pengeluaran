@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.6-pages (redesign UI/UX) -->
+<!-- Inputin - Catatan Pengeluaran v10.8-pages (redesign UI/UX) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -318,9 +318,6 @@ try {
   .icon-pick-wrap { flex-basis: 100%; margin-top: 10px; }
 
 
-  /* UI v10.4 - urutan Tambah Claude: Tanggal+Keterangan lipat (26 Nov 2026) */
-  .det-row { display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:12px; padding:13px 16px; background:var(--surface); border:1px solid var(--line); border-radius:14px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; text-align:left; }
-  .det-row .det-chev { color:var(--muted); font-size:12px; }
 
 
   /* UI v10.4 - kategori jadi lembar bawah (26 Nov 2026) */
@@ -335,6 +332,23 @@ try {
   .cat-sheet .sh-title { font-size:16px; font-weight:800; }
   .cat-sheet .sh-close { border:none; background:transparent; font-size:14px; font-weight:700; color:var(--brand); padding:6px 2px; cursor:pointer; }
 
+</style>
+
+<style>
+/* v10.8 (28 Nov 2026): tanggal + pencatat di atas (kartu pertama), Team kecil, pas 1 layar */
+.add-fit .card { padding: 8px 16px; }
+.add-fit label.lbl { margin: 8px 2px 4px; }
+.add-fit .seg { padding: 3px; gap: 3px; }
+.add-fit .seg button { min-height: 30px; font-size: 13px; }
+.add-fit .amount-card { padding: 6px 16px 8px; }
+.add-fit .amt-val { font-size: 32px; }
+.add-fit .keypad { margin-top: 8px; gap: 5px; }
+.add-fit .key { height: 38px; font-size: 20px; }
+.add-fit .save-bar { margin-top: 8px; }
+.add-fit .date-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.add-fit .date-row .chip { flex: 0 0 auto; padding: 0 12px; min-height: 36px; }
+.add-fit .date-row .date-field { flex: 1; min-width: 0; min-height: 40px; padding: 6px 12px; }
+.add-fit .by-field { min-height: 44px; }
 </style>
 </head>
 <body>
@@ -379,7 +393,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats' || tab === 'auto'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.6</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.8</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -446,10 +460,10 @@ try {
       </section>
 
       <!-- TAMBAH / UBAH -->
-      <section v-if="tab === 'add'">
+      <section v-if="tab === 'add'" class="add-fit">
         <div class="edit-banner" v-if="editingId" style="margin-bottom:12px"><span>Sedang mengubah transaksi</span></div>
 
-        <div class="card" style="margin-top:14px">
+        <div class="card" style="margin-top:8px">
           <label class="lbl" style="margin-top:0">Team</label>
           <div class="seg">
             <button type="button" :class="{ on: team === 'Team 1' }" @click="team = 'Team 1'">Team 1</button>
@@ -467,9 +481,18 @@ try {
           <label class="lbl">Keterangan</label>
           <input type="text" class="field" v-model="form.note" placeholder="contoh: Beli solar">
 
+          <div class="date-row">
+            <button type="button" class="chip" :class="{ on: form.date === todayStr }" @click="form.date = todayStr">Hari ini</button>
+            <button type="button" class="chip" :class="{ on: form.date === yesterdayStr }" @click="form.date = yesterdayStr">Kemarin</button>
+            <input type="date" class="field date-field" v-model="form.date" aria-label="Tanggal">
+          </div>
+
+          <label class="lbl">Dicatat oleh</label>
+          <input type="text" class="field by-field" v-model="form.by" placeholder="nama (opsional)">
+
         </div>
 
-        <div class="card amount-card" style="margin-top:14px">
+        <div class="card amount-card" style="margin-top:8px">
           <div class="hint">Jumlah</div>
           <div class="amount-row" aria-live="polite"><span class="rp">Rp</span><span class="amt-val num" :class="{ empty: !form.amount }">{{ amountText }}</span></div>
         </div>
@@ -484,24 +507,7 @@ try {
         <div class="save-bar">
           <button class="btn btn-primary btn-block" style="margin-top:0" :disabled="saving" @click="doSave"><span v-if="saving" class="spin spin-on-dark"></span>{{ saving ? 'Menyimpan...' : (editingId ? 'Simpan perubahan' : 'Simpan pengeluaran') }}</button>
         </div>
-        <button type="button" class="det-row" @click="showDetails = !showDetails">
-          <span>{{ form.date === todayStr ? 'Hari ini' : form.date }}</span>
-          <span class="det-chev">{{ showDetails ? '&#9650;' : '&#9660;' }}</span>
-        </button>
-        <div class="card" v-if="showDetails" style="margin-top:10px">
-          <label class="lbl">Tanggal</label>
-          <div class="chips" style="margin-bottom:8px">
-            <button type="button" class="chip" :class="{ on: form.date === todayStr }" @click="form.date = todayStr">Hari ini</button>
-            <button type="button" class="chip" :class="{ on: form.date === yesterdayStr }" @click="form.date = yesterdayStr">Kemarin</button>
-          </div>
-          <input type="date" class="field" v-model="form.date" aria-label="Tanggal">
 
-          <div v-if="showMore || form.by">
-            <label class="lbl">Dicatat oleh</label>
-            <input type="text" class="field" v-model="form.by" placeholder="nama (opsional)">
-          </div>
-          <button v-else type="button" class="btn btn-text" style="margin-top:8px; padding-left:2px" @click="showMore = true">+ Tambah nama pencatat</button>
-        </div>
       </section>
       <!-- UI v10.4 - lembar pilih kategori -->
       <div class="sheet-back" v-if="showCatSheet" @click="showCatSheet = false"></div>
