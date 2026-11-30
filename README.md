@@ -7,13 +7,12 @@ Aplikasi pencatat pengeluaran harian, multi-team, berbentuk PWA yang bisa dipasa
 ## Fitur
 
 - **Tambah, ubah, hapus pengeluaran** - tanggal, jumlah, kategori, keterangan, dicatat oleh.
-- **Team 1, 2, 3** - setiap transaksi masuk satu team; ada pil Team di form, chip Team di daftar, dan filter Team di Riwayat dan Laporan.
+- **Team 1, 2, 3, 4** - setiap transaksi masuk satu team; ada pil Team di form, chip Team di daftar, dan filter Team di Riwayat dan Laporan.
 - **Beranda** - total bulan ini, jumlah transaksi, ringkasan per kategori, transaksi terakhir, skeleton saat memuat, dan cache data terakhir supaya tidak tampil Rp0 saat buka pertama.
 - **Riwayat** - daftar per hari, cari, filter kategori dan team, muat lagi 50 baris.
 - **Laporan** - Harian, 7 Hari, Bulanan, Tahunan; perbandingan dengan periode sebelumnya; seksi **Analisa**: kategori terbesar, team terbesar, rata-rata per hari, transaksi terbesar.
 - **Unduh PDF dan CSV** - PDF dibuat di sisi klien (jsPDF); laporan yang disaring team hanya berisi team itu di semua bagian, termasuk tabel Per Team.
 - **Kelola Kategori** - tambah, ubah, hapus kategori; ikon garis di lingkaran pastel; ubah nama kategori ikut mengubah transaksi lama.
-- **Transaksi Otomatis** - aturan Harian, Mingguan, Bulanan; jalan saat aplikasi dibuka (tanpa pemicu terjadwal).
 - **Mode gelap dan terang** - pilihan tersimpan di HP.
 - **PWA** - bisa dipasang dari browser HP; shell aplikasi di-cache service worker.
 
@@ -41,9 +40,9 @@ Frontend dan backend terpisah penuh: frontend tidak menyimpan data, semua baca/t
 
 - Satu file `index.html` (Vue 3 lewat CDN, tanpa build step).
 - PDF laporan dibuat di sisi klien dengan jsPDF 2.5.1 + jspdf-autotable 3.8.2.
-- `manifest.json` + `sw.js`: PWA installable; service worker cache-first untuk shell aplikasi saja (API dan CDN selalu network). Nama cache saat ini: `inputin-v17`. **Setiap deploy yang mengubah `index.html` wajib menaikkan nama cache di `sw.js`**, kalau tidak PWA terpasang terus menyajikan tampilan lama.
+- `manifest.json` + `sw.js`: PWA installable; service worker cache-first untuk shell aplikasi saja (API dan CDN selalu network). Nama cache saat ini: `inputin-v21`. **Setiap deploy yang mengubah `index.html` wajib menaikkan nama cache di `sw.js`**, kalau tidak PWA terpasang terus menyajikan tampilan lama.
 - Mobile-first, lebar acuan 390px; tampilan gelap/terang lewat variabel CSS di `:root` dan `html.dark`.
-- UI v10.0 (redesign Claude, 26 Nov 2026): navigasi bawah 5 tab (Beranda, Riwayat, tombol + tengah, Laporan, Lainnya); form Tambah memakai keypad angka; Beranda memakai kartu hero gradasi biru + diagram batang "Ke mana uangnya pergi"; Kelola Kategori dan Transaksi Otomatis pindah ke tab Lainnya; font Plus Jakarta Sans (Google Fonts, fallback font sistem bila gagal dimuat).
+- UI v10.0 (redesign Claude, 26 Nov 2026): navigasi bawah 5 tab (Beranda, Riwayat, tombol + tengah, Laporan, Lainnya); form Tambah memakai keypad angka; Beranda memakai kartu hero gradasi biru + diagram batang "Ke mana uangnya pergi"; Kelola Kategori pindah ke tab Lainnya; font Plus Jakarta Sans (Google Fonts, fallback font sistem bila gagal dimuat).
 - UI v10.1 (26 Nov 2026): Riwayat - filter kategori pindah ke bawah; chip Team satu baris lebar penuh tanpa geser, dropdown kategori lebar penuh di bawahnya.
 - UI v10.2 (26 Nov 2026): Beranda - badge versi kecil "v10.2" di kanan "Inputin" (hanya tab Beranda).
 - UI v10.3 (26 Nov 2026): Kelola Kategori - pilih ikon kategori dari grid 24 ikon SVG (disimpan di localStorage `cp_cat_icons` di HP, UI saja, backend/sheet tidak berubah).
@@ -53,16 +52,17 @@ Frontend dan backend terpisah penuh: frontend tidak menyimpan data, semua baca/t
 - UI v10.8 (28 Nov 2026): Tambah - tanggal (chip Hari ini/Kemarin + input tanggal) dan Dicatat oleh pindah ke kartu pertama di bawah Keterangan dan selalu terlihat (sebelumnya tanggal tersembunyi di baris lipat di bawah tombol Simpan, pencatat di balik tautan "+ Tambah nama pencatat"); Team 1/2/3 diperkecil; seluruh form Tambah pas 1 layar HP, tombol Simpan paling bawah selalu terlihat.
 - UI v10.9 (28 Nov 2026): Tambah - Keterangan jadi WAJIB diisi: label bertanda * merah, tombol Simpan menolak bila kosong (pesan "Isi keterangan dulu." di atas tombol); berlaku untuk tambah dan ubah.
 - UI v10.10 (30 Nov 2026): Tambah Team 4 - tombol Team 4 di pil Team form Tambah, saringan Team di Riwayat, dan saringan Team di Laporan (butuh API v9.9-pages, kalau tidak Team 4 tersimpan jadi Team 1); Analisa + PDF ikut otomatis dari server.
-- Versi frontend saat ini: **v10.10-pages**.
+- UI v10.11 (30 Nov 2026): Hapus fitur Transaksi Otomatis - menu di Lainnya, halaman aturan, tombol Jalankan sekarang, dan jalan otomatis saat aplikasi dibuka dihapus (butuh API v9.10-pages); transaksi biasa tidak berubah.
+- Versi frontend saat ini: **v10.11-pages**.
 
 ### Backend (API)
 
-- Google Apps Script, satu file `Code-api.gs` (578 baris), API versi `9.7-pages`, deployment Version 6.
+- Google Apps Script, satu file `Code-api.gs` (465 baris), API versi `9.10-pages`, deployment Version 9.
 - `doGet` melayani aksi baca lewat `?action=`; `doPost` menerima JSON `{action, args}` dengan Content-Type `text/plain` (Apps Script tidak menjawab preflight OPTIONS, jadi jangan pakai `application/json`).
 - Balasan selalu `{ok, data}` atau `{ok:false, error}`.
 - Login: kata sandi dicocokkan dengan sel `Pengaturan!B2` di spreadsheet; bila cocok, server membuat token UUID yang disimpan di `PropertiesService` dan berlaku 30 hari (tetap sejak login, bukan sliding). Semua fungsi data memeriksa token.
-- Aksi baca: `getSummary`, `getExpenses`, `getReport`, `getCategories`, `getAutoRules`, `getDashboard`.
-- Aksi tulis: `login`, `logout`, `addExpense`, `updateExpense`, `deleteExpense`, `addCategory`, `renameCategory`, `deleteCategory`, `addAutoRule`, `updateAutoRule`, `deleteAutoRule`, `runAutoRules`.
+- Aksi baca: `getSummary`, `getExpenses`, `getReport`, `getCategories`, `getDashboard`.
+- Aksi tulis: `login`, `logout`, `addExpense`, `updateExpense`, `deleteExpense`, `addCategory`, `renameCategory`, `deleteCategory`.
 - `getReport` mendukung paging server (`offset`/`limit`, `limit 0` = semua baris untuk PDF) dan cursor `afterId`; parameter `team` untuk menyaring laporan per team.
 - Tanggal dari sheet dibaca lewat helper `toDate_`: sel berformat angka dikembalikan Sheets sebagai nomor serial (bukan Date), jadi harus dikonversi manual.
 
@@ -75,7 +75,6 @@ Satu spreadsheet, zona waktu Asia/Jakarta, dengan sheet:
 | `Pengeluaran` | A ID, B Tanggal, C Jumlah (Rp), D Kategori, E Keterangan, F Dicatat Oleh, G Waktu Catat, H Team |
 | `Kategori` | Daftar nama kategori |
 | `Pengaturan` | B2 = kata sandi aplikasi |
-| `Otomatis` | Aturan transaksi otomatis (dibuat server saat pertama dipakai) |
 | `Rekap` | Rekap per bulan (rumus) |
 
 Nilai team yang tidak dikenal dinormalisasi ke `Team 1` di sisi server.
@@ -139,6 +138,7 @@ icon-512.png    Ikon PWA 512px
 | v10.8-pages | 28 Nov 2026 | Tambah: tanggal + Dicatat oleh pindah ke kartu pertama di bawah Keterangan, selalu terlihat; Team diperkecil; pas 1 layar |
 | v10.9-pages | 28 Nov 2026 | Tambah: Keterangan wajib diisi (tanda * merah, Simpan menolak bila kosong) |
 | v10.10-pages | 30 Nov 2026 | Tambah Team 4 (pil Tambah + saringan Riwayat/Laporan; butuh API v9.9) |
+| v10.11-pages | 30 Nov 2026 | Hapus fitur Transaksi Otomatis (menu + halaman aturan + jalan otomatis saat buka; butuh API v9.10) |
 
 ## Catatan keamanan
 

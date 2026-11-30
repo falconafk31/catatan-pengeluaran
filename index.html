@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.10-pages (redesign UI/UX) -->
+<!-- Inputin - Catatan Pengeluaran v10.11-pages (redesign UI/UX) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -371,7 +371,6 @@ try {
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
-  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></symbol>
   <symbol id="i-backspace" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m13 9 4 6M17 9l-4 6"/></symbol>
@@ -396,9 +395,9 @@ try {
   <div v-else>
     <header class="topbar">
       <div class="topbar-in">
-        <button v-if="tab === 'cats' || tab === 'auto'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
+        <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.10</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.11</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -540,11 +539,6 @@ try {
             <span class="mt">Kelola kategori<div class="ms">Tambah, ubah, atau hapus kategori</div></span>
             <svg class="ic ic-sm chev"><use href="#i-right"/></svg>
           </button>
-          <button class="menu-row" @click="switchTab('auto')">
-            <span class="mi"><svg class="ic"><use href="#i-repeat"/></svg></span>
-            <span class="mt">Transaksi otomatis<div class="ms">{{ autoRules.length ? autoRules.length + ' aturan' : 'Catat tagihan rutin tanpa input manual' }}</div></span>
-            <svg class="ic ic-sm chev"><use href="#i-right"/></svg>
-          </button>
         </div>
         <div class="card flush" style="margin-top:14px">
           <button class="menu-row" role="switch" :aria-checked="theme === 'dark'" @click="toggleTheme">
@@ -601,63 +595,6 @@ try {
           </div>
           <button class="btn btn-primary btn-block" @click="addCat">Tambah kategori</button>
           <div class="err" v-if="catErr">{{ catErr }}</div>
-        </div>
-      </section>
-
-      <!-- OTOMATIS -->
-      <section v-if="tab === 'auto'">
-        <div class="card">
-          <div v-if="autoRules.length === 0" class="empty-note">Belum ada transaksi otomatis. Tambahkan aturan di bawah.</div>
-          <div class="list-row" v-for="r in autoRules" :key="r.id" style="flex-wrap:wrap">
-            <div class="cat-ico" :style="{ background: catColor(r.category) }" v-html="catIconHtml(r.category)"></div>
-            <div class="info">
-              <div class="ttl">{{ r.name }}<span v-if="!r.active" class="tag off">nonaktif</span></div>
-              <div class="sub">{{ autoFreqText(r) }} &middot; {{ rupiah(r.amount) }}</div>
-              <div class="sub" v-if="r.lastRun">Terakhir jalan: {{ shortDate(r.lastRun) }}</div>
-            </div>
-            <div style="display:flex; gap:8px">
-              <button class="btn btn-soft btn-sm" @click="startAutoEdit(r)">Ubah</button>
-              <button class="btn btn-danger-soft btn-sm" @click="deleteAuto(r)">Hapus</button>
-            </div>
-          </div>
-          <button class="btn btn-soft btn-block" style="margin-top:12px" :disabled="autoRunning" @click="runAutoNow"><span v-if="autoRunning" class="spin"></span>{{ autoRunning ? 'Menjalankan...' : 'Jalankan sekarang' }}</button>
-        </div>
-
-        <div class="card" id="auto-form" style="margin-top:14px">
-          <div class="sec-head" style="margin:0 0 4px"><h2>{{ editingAuto ? 'Ubah aturan' : 'Aturan baru' }}</h2></div>
-          <label class="lbl">Nama</label>
-          <input type="text" class="field" v-model="autoForm.name" placeholder="contoh: Listrik">
-          <label class="lbl">Jumlah (Rp)</label>
-          <input type="number" class="field" v-model="autoForm.amount" inputmode="numeric" min="1" placeholder="0">
-          <label class="lbl">Kategori</label>
-          <div class="cat-grid">
-            <button type="button" class="cat-tile" :class="{ on: autoForm.category === c }" v-for="c in categories" :key="c" @click="autoForm.category = c">
-              <span class="cat-ico sm" :style="{ background: catColor(c) }" v-html="catIconHtml(c)"></span>
-              <span class="nm">{{ c }}</span>
-            </button>
-          </div>
-          <label class="lbl">Frekuensi</label>
-          <div class="seg">
-            <button type="button" :class="{ on: autoForm.freq === 'Harian' }" @click="autoForm.freq = 'Harian'">Harian</button>
-            <button type="button" :class="{ on: autoForm.freq === 'Mingguan' }" @click="autoForm.freq = 'Mingguan'">Mingguan</button>
-            <button type="button" :class="{ on: autoForm.freq === 'Bulanan' }" @click="autoForm.freq = 'Bulanan'">Bulanan</button>
-          </div>
-          <div v-if="autoForm.freq === 'Mingguan'">
-            <label class="lbl">Hari</label>
-            <select class="field" v-model.number="autoForm.day">
-              <option v-for="(d, i) in weekDays" :key="i" :value="i">{{ d }}</option>
-            </select>
-          </div>
-          <div v-if="autoForm.freq === 'Bulanan'">
-            <label class="lbl">Tanggal (1-31)</label>
-            <input type="number" class="field" v-model.number="autoForm.day" min="1" max="31">
-          </div>
-          <label class="lbl">Keterangan (opsional)</label>
-          <input type="text" class="field" v-model="autoForm.note" placeholder="contoh: Token listrik">
-          <label class="check-row"><input type="checkbox" v-model="autoForm.active"> Aktif</label>
-          <button class="btn btn-primary btn-block" :disabled="autoSaving" @click="saveAuto"><span v-if="autoSaving" class="spin spin-on-dark"></span>{{ autoSaving ? 'Menyimpan...' : (editingAuto ? 'Simpan perubahan' : 'Tambah aturan') }}</button>
-          <button v-if="editingAuto" class="btn btn-text btn-block" @click="cancelAutoEdit">Batalkan perubahan</button>
-          <div class="err" v-if="autoErr">{{ autoErr }}</div>
         </div>
       </section>
 
@@ -820,7 +757,7 @@ try {
         <button class="tab" :class="{ on: tab === 'report' }" :aria-current="tab === 'report' ? 'page' : null" @click="switchTab('report')">
           <span class="pillbg"><svg class="ic"><use href="#i-chart"/></svg></span><span>Laporan</span>
         </button>
-        <button class="tab" :class="{ on: tab === 'more' || tab === 'cats' || tab === 'auto' }" :aria-current="tab === 'more' ? 'page' : null" @click="switchTab('more')">
+        <button class="tab" :class="{ on: tab === 'more' || tab === 'cats' }" :aria-current="tab === 'more' ? 'page' : null" @click="switchTab('more')">
           <span class="pillbg"><svg class="ic"><use href="#i-grid"/></svg></span><span>Lainnya</span>
         </button>
       </div>
@@ -849,7 +786,7 @@ function pad(n) { return String(n).padStart(2, '0'); }
 function localISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function localYM(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
 var API_URL = 'https://script.google.com/macros/s/AKfycbzxsdjIESfWWhGMoEiNqedzswcv5sQBHV3G8d_KVSV7upTC5XT2NyZvLCZTp7X9V4od/exec';
-var GET_FNS = { getDashboard: ['token', 'month'], getSummary: ['token', 'month'], getExpenses: ['token', 'month'], getReport: ['token', 'type', 'ref', 'offset', 'limit', 'afterId', 'team'], getCategories: ['token'], getAutoRules: ['token'] };
+var GET_FNS = { getDashboard: ['token', 'month'], getSummary: ['token', 'month'], getExpenses: ['token', 'month'], getReport: ['token', 'type', 'ref', 'offset', 'limit', 'afterId', 'team'], getCategories: ['token'] };
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
   function handle(j) {
@@ -960,13 +897,6 @@ if (!window.Vue) {
       try { catIcons.value = JSON.parse(localStorage.getItem('cp_cat_icons') || '{}') || {}; } catch (e) {}
       var newCatIcon = VueApi.ref('');
       var editCatIcon = VueApi.ref('');
-      var autoRules = VueApi.ref([]);
-      var autoForm = VueApi.ref({ name: '', amount: '', category: '', note: '', freq: 'Bulanan', day: 1, active: true });
-      var editingAuto = VueApi.ref(null);
-      var autoErr = VueApi.ref('');
-      var autoSaving = VueApi.ref(false);
-      var autoRunning = VueApi.ref(false);
-      var weekDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       var form = VueApi.ref({ date: todayStr, amount: '', category: '', note: '', by: '' });
       var team = VueApi.ref('Team 1');
       var filterTeam = VueApi.ref('');
@@ -986,7 +916,7 @@ if (!window.Vue) {
       var pdfBusy = VueApi.ref(false);
       var pdfErr = VueApi.ref('');
       var tabTitle = VueApi.computed(function () {
-        return { home: 'Inputin', add: editingId.value ? 'Ubah Pengeluaran' : 'Catat Pengeluaran', history: 'Riwayat', report: 'Laporan', cats: 'Kelola Kategori', auto: 'Transaksi Otomatis', more: 'Lainnya' }[tab.value];
+        return { home: 'Inputin', add: editingId.value ? 'Ubah Pengeluaran' : 'Catat Pengeluaran', history: 'Riwayat', report: 'Laporan', cats: 'Kelola Kategori', more: 'Lainnya' }[tab.value];
       });
       var monthLabel = VueApi.computed(function () {
         var parts = month.value.split('-');
@@ -1147,37 +1077,13 @@ if (!window.Vue) {
         call('getCategories', token.value).then(function (cats) {
           categories.value = cats;
           if (cats.indexOf(form.value.category) === -1) form.value.category = cats.length ? cats[0] : '';
-          if (!autoForm.value.category && cats.length) autoForm.value.category = cats[0];
         }).catch(function (e) {
           if (String(e).indexOf('token') !== -1) clearSession();
         });
       }
-      function loadAutoRules() {
-        call('getAutoRules', token.value).then(function (rs) {
-          autoRules.value = rs;
-        }).catch(function (e) { if (String(e).indexOf('token') !== -1) clearSession(); });
-      }
-      function autoToast(r) {
-        if (!r || !r.created) return '';
-        var ms = {};
-        (r.items || []).forEach(function (it) {
-          var p = String(it.date || '').split('-');
-          if (p.length >= 2) ms[p[0] + '-' + p[1]] = true;
-        });
-        var labels = Object.keys(ms).sort().map(function (ym) {
-          var q = ym.split('-');
-          return MONTHS_ID[Number(q[1]) - 1] + ' ' + q[0];
-        });
-        return r.created + ' transaksi otomatis ditambahkan' + (labels.length ? ' (' + labels.join(', ') + ')' : '') + '.';
-      }
       function boot() {
         loadCategories();
-        loadAutoRules();
-        call('runAutoRules', token.value).then(function (r) {
-          var t = autoToast(r);
-          if (t) showToast(t);
-          refresh();
-        }).catch(function () { refresh(); });
+        refresh();
       }
       function readCache(m) {
         try {
@@ -1301,9 +1207,6 @@ if (!window.Vue) {
         if (d.kind === 'category') {
           catErr.value = '';
           call('deleteCategory', token.value, d.id).then(function () { delete catIcons.value[d.id]; saveCatIcons(); if (filterCat.value === d.id) filterCat.value = ''; showToast('Kategori dihapus.'); loadCategories(); }).catch(function (e) { catErr.value = e || 'Gagal menghapus kategori.'; }).finally(function () { deleting.value = false; confirmDelete.value = null; });
-        } else if (d.kind === 'auto') {
-          autoErr.value = '';
-          call('deleteAutoRule', token.value, d.id).then(function () { showToast('Aturan dihapus.'); loadAutoRules(); }).catch(function (e) { autoErr.value = e || 'Gagal menghapus aturan.'; }).finally(function () { deleting.value = false; confirmDelete.value = null; });
         } else {
           listErr.value = '';
           // v9.4 optimis: baris langsung hilang dari layar, server menyusul; gagal -> refresh kembalikan.
@@ -1316,54 +1219,6 @@ if (!window.Vue) {
       function deleteCat(c) {
         catErr.value = '';
         askDelete('category', c, 'Hapus kategori?', 'Kategori "' + c + '" akan dihapus.');
-      }
-      function autoFreqText(r) {
-        if (r.freq === 'Harian') return 'Harian';
-        if (r.freq === 'Mingguan') return 'Mingguan, ' + (weekDays[r.day] || ('hari ' + r.day));
-        return 'Bulanan, tgl ' + r.day;
-      }
-      function startAutoEdit(r) {
-        editingAuto.value = r.id;
-        autoForm.value = { name: r.name, amount: String(r.amount), category: r.category, note: r.note || '', freq: r.freq, day: (r.day === '' ? (r.freq === 'Mingguan' ? 0 : 1) : r.day), active: r.active };
-        autoErr.value = '';
-        var el = document.getElementById('auto-form');
-        if (el) el.scrollIntoView();
-      }
-      function cancelAutoEdit() {
-        editingAuto.value = null;
-        autoForm.value = { name: '', amount: '', category: categories.value.length ? categories.value[0] : '', note: '', freq: 'Bulanan', day: 1, active: true };
-      }
-      function saveAuto() {
-        autoErr.value = '';
-        var f = autoForm.value;
-        if (!f.name || !String(f.name).trim()) { autoErr.value = 'Isi nama aturan.'; return; }
-        if (!f.amount || Number(f.amount) <= 0) { autoErr.value = 'Isi jumlah dengan benar.'; return; }
-        if (!f.category) { autoErr.value = 'Pilih kategori dulu.'; return; }
-        autoSaving.value = true;
-        var payload = { name: f.name, amount: f.amount, category: f.category, note: f.note, freq: f.freq, day: f.day, active: f.active };
-        var p = editingAuto.value
-          ? call('updateAutoRule', token.value, editingAuto.value, payload)
-          : call('addAutoRule', token.value, payload);
-        p.then(function () {
-          autoSaving.value = false;
-          var wasEdit = !!editingAuto.value;
-          cancelAutoEdit();
-          showToast(wasEdit ? 'Aturan diubah.' : 'Aturan ditambah.');
-          loadAutoRules();
-        }).catch(function (e) { autoSaving.value = false; autoErr.value = e || 'Gagal menyimpan aturan.'; });
-      }
-      function deleteAuto(r) {
-        autoErr.value = '';
-        askDelete('auto', r.id, 'Hapus aturan?', 'Aturan "' + r.name + '" akan dihapus. Transaksi yang sudah dibuat tidak ikut terhapus.');
-      }
-      function runAutoNow() {
-        autoErr.value = '';
-        autoRunning.value = true;
-        call('runAutoRules', token.value).then(function (r) {
-          autoRunning.value = false;
-          showToast(autoToast(r) || 'Tidak ada transaksi otomatis yang jatuh tempo.');
-          refresh(true);
-        }).catch(function (e) { autoRunning.value = false; autoErr.value = e || 'Gagal menjalankan aturan.'; });
       }
       function doSave() {
         saveErr.value = '';
@@ -1541,7 +1396,7 @@ if (!window.Vue) {
             var bt = null;
             (rep.perTeam || []).forEach(function (t) { if (!bt || t.amount > bt.amount) bt = t; });
             // v9.7: baris Team terbesar disembunyikan bila laporan disaring
-            // ke satu team (perbandingan 3 team hanya bermakna untuk
+            // ke satu team (perbandingan 4 team hanya bermakna untuk
             // seluruh periode); tabel Per Team di PDF ikut tersaring.
             if (!reportTeam.value && bt && bt.amount > 0) anaLines.push(['Team terbesar', bt.name + ' - Rp' + fmt(bt.amount) + ' (' + Math.round(bt.amount / rep.total * 100) + '%)']);
             var anaDays = 1;
@@ -1568,7 +1423,7 @@ if (!window.Vue) {
               columnStyles: { 0: { cellWidth: W * 0.55 }, 1: { halign: 'center', cellWidth: W * 0.18 }, 2: { halign: 'right', cellWidth: W * 0.27 } }
             }), y);
           }
-          // v9.7: Per Team - tanpa saringan tampil ketiganya (total periode);
+          // v9.7: Per Team - tanpa saringan tampil keempatnya (total periode);
           // bila disaring ke satu team, tampil team itu saja supaya PDF
           // hanya berisi team yang dipilih (total = total PDF).
           var ptRows = (rep.perTeam || []).filter(function (t) { return !reportTeam.value || t.name === reportTeam.value; });
@@ -1683,7 +1538,7 @@ if (!window.Vue) {
       VueApi.onMounted(function () {
         if (token.value) { loggedIn.value = true; boot(); }
       });
-      return { catStrong: catStrong, pctOf: pctOf, expandedId: expandedId, toggleTx: toggleTx, showMore: showMore, showDetails: showDetails, showCatSheet: showCatSheet, shiftMonth: shiftMonth, shiftReport: shiftReport, keyPress: keyPress, keyDel: keyDel, keyClear: keyClear, amountText: amountText, animTotal: animTotal, todayStr: todayStr, yesterdayStr: yesterdayStr, loggedIn: loggedIn, pw: pw, loginBusy: loginBusy, loginErr: loginErr, tab: tab, tabTitle: tabTitle, month: month, monthLabel: monthLabel, summary: summary, catList: catList, items: items, filteredItems: filteredItems, recentItems: recentItems, groupedItems: groupedItems, categories: categories, search: search, filterCat: filterCat, filterTeam: filterTeam, reportTeam: reportTeam, analysis: analysis, cacheInfo: cacheInfo, editingId: editingId, loading: loading, editingCat: editingCat, editCatName: editCatName, newCatName: newCatName, catErr: catErr, confirmDelete: confirmDelete, deleting: deleting, monthCompare: monthCompare, autoRules: autoRules, autoForm: autoForm, editingAuto: editingAuto, autoErr: autoErr, autoSaving: autoSaving, autoRunning: autoRunning, weekDays: weekDays, form: form, team: team, saving: saving, saveErr: saveErr, listErr: listErr, historyLimit: historyLimit, historyNote: historyNote, visibleReportItems: visibleReportItems, toast: toast, reportType: reportType, reportRef: reportRef, report: report, reportLoading: reportLoading, reportErr: reportErr, pdfBusy: pdfBusy, pdfErr: pdfErr, loadErr: loadErr, theme: theme, toggleTheme: toggleTheme, rupiah: rupiah, catColor: catColor, catIconHtml: catIconHtml, iconSvg: iconSvg, ICON_PATHS: ICON_PATHS, newCatIcon: newCatIcon, editCatIcon: editCatIcon, dayLabel: dayLabel, shortDate: shortDate, barWidth: barWidth, autoFreqText: autoFreqText, doLogin: doLogin, doLogout: doLogout, clearCache: clearCache, installApp: installApp, showInstallBtn: showInstallBtn, refresh: refresh, switchTab: switchTab, goAdd: goAdd, startEdit: startEdit, cancelEdit: cancelEdit, downloadCsv: downloadCsv, startCatEdit: startCatEdit, cancelCatEdit: cancelCatEdit, saveCatEdit: saveCatEdit, addCat: addCat, deleteCat: deleteCat, saveAuto: saveAuto, startAutoEdit: startAutoEdit, cancelAutoEdit: cancelAutoEdit, deleteAuto: deleteAuto, runAutoNow: runAutoNow, doSave: doSave, doDelete: doDelete, cancelDelete: cancelDelete, confirmDeleteYes: confirmDeleteYes, onReportType: onReportType, loadReport: loadReport, loadMoreReport: loadMoreReport, downloadPdf: downloadPdf };
+      return { catStrong: catStrong, pctOf: pctOf, expandedId: expandedId, toggleTx: toggleTx, showMore: showMore, showDetails: showDetails, showCatSheet: showCatSheet, shiftMonth: shiftMonth, shiftReport: shiftReport, keyPress: keyPress, keyDel: keyDel, keyClear: keyClear, amountText: amountText, animTotal: animTotal, todayStr: todayStr, yesterdayStr: yesterdayStr, loggedIn: loggedIn, pw: pw, loginBusy: loginBusy, loginErr: loginErr, tab: tab, tabTitle: tabTitle, month: month, monthLabel: monthLabel, summary: summary, catList: catList, items: items, filteredItems: filteredItems, recentItems: recentItems, groupedItems: groupedItems, categories: categories, search: search, filterCat: filterCat, filterTeam: filterTeam, reportTeam: reportTeam, analysis: analysis, cacheInfo: cacheInfo, editingId: editingId, loading: loading, editingCat: editingCat, editCatName: editCatName, newCatName: newCatName, catErr: catErr, confirmDelete: confirmDelete, deleting: deleting, monthCompare: monthCompare, form: form, team: team, saving: saving, saveErr: saveErr, listErr: listErr, historyLimit: historyLimit, historyNote: historyNote, visibleReportItems: visibleReportItems, toast: toast, reportType: reportType, reportRef: reportRef, report: report, reportLoading: reportLoading, reportErr: reportErr, pdfBusy: pdfBusy, pdfErr: pdfErr, loadErr: loadErr, theme: theme, toggleTheme: toggleTheme, rupiah: rupiah, catColor: catColor, catIconHtml: catIconHtml, iconSvg: iconSvg, ICON_PATHS: ICON_PATHS, newCatIcon: newCatIcon, editCatIcon: editCatIcon, dayLabel: dayLabel, shortDate: shortDate, barWidth: barWidth, doLogin: doLogin, doLogout: doLogout, clearCache: clearCache, installApp: installApp, showInstallBtn: showInstallBtn, refresh: refresh, switchTab: switchTab, goAdd: goAdd, startEdit: startEdit, cancelEdit: cancelEdit, downloadCsv: downloadCsv, startCatEdit: startCatEdit, cancelCatEdit: cancelCatEdit, saveCatEdit: saveCatEdit, addCat: addCat, deleteCat: deleteCat, doSave: doSave, doDelete: doDelete, cancelDelete: cancelDelete, confirmDeleteYes: confirmDeleteYes, onReportType: onReportType, loadReport: loadReport, loadMoreReport: loadMoreReport, downloadPdf: downloadPdf };
     }
   }).mount('#app');
 }
