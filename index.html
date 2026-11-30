@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.9-pages (redesign UI/UX) -->
+<!-- Inputin - Catatan Pengeluaran v10.10-pages (redesign UI/UX) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -398,7 +398,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats' || tab === 'auto'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.9</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.10</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -474,6 +474,7 @@ try {
             <button type="button" :class="{ on: team === 'Team 1' }" @click="team = 'Team 1'">Team 1</button>
             <button type="button" :class="{ on: team === 'Team 2' }" @click="team = 'Team 2'">Team 2</button>
             <button type="button" :class="{ on: team === 'Team 3' }" @click="team = 'Team 3'">Team 3</button>
+            <button type="button" :class="{ on: team === 'Team 4' }" @click="team = 'Team 4'">Team 4</button>
           </div>
 
           <label class="lbl">Kategori</label>
@@ -676,6 +677,7 @@ try {
               <button class="chip" :class="{ on: filterTeam === 'Team 1' }" @click="filterTeam = 'Team 1'">Team 1</button>
               <button class="chip" :class="{ on: filterTeam === 'Team 2' }" @click="filterTeam = 'Team 2'">Team 2</button>
               <button class="chip" :class="{ on: filterTeam === 'Team 3' }" @click="filterTeam = 'Team 3'">Team 3</button>
+              <button class="chip" :class="{ on: filterTeam === 'Team 4' }" @click="filterTeam = 'Team 4'">Team 4</button>
             </div>
             <select class="field" v-model="filterCat" aria-label="Filter kategori"><option value="">Semua kategori</option><option v-for="c in categories" :key="c" :value="c">{{ c }}</option></select>
           </div>
@@ -738,6 +740,7 @@ try {
           <button class="chip" :class="{ on: reportTeam === 'Team 1' }" @click="reportTeam = 'Team 1'; loadReport()">Team 1</button>
           <button class="chip" :class="{ on: reportTeam === 'Team 2' }" @click="reportTeam = 'Team 2'; loadReport()">Team 2</button>
           <button class="chip" :class="{ on: reportTeam === 'Team 3' }" @click="reportTeam = 'Team 3'; loadReport()">Team 3</button>
+          <button class="chip" :class="{ on: reportTeam === 'Team 4' }" @click="reportTeam = 'Team 4'; loadReport()">Team 4</button>
         </div>
 
         <div class="loading-box" v-if="reportLoading"><span class="spin spin-lg"></span><span>Memuat laporan...</span></div>
