@@ -40,7 +40,7 @@ Frontend dan backend terpisah penuh: frontend tidak menyimpan data, semua baca/t
 
 - Satu file `index.html` (Vue 3 lewat CDN, tanpa build step).
 - PDF laporan dibuat di sisi klien dengan jsPDF 2.5.1 + jspdf-autotable 3.8.2.
-- `manifest.json` + `sw.js`: PWA installable; service worker cache-first untuk shell aplikasi saja (API dan CDN selalu network). Nama cache saat ini: `inputin-v21`. **Setiap deploy yang mengubah `index.html` wajib menaikkan nama cache di `sw.js`**, kalau tidak PWA terpasang terus menyajikan tampilan lama.
+- `manifest.json` + `sw.js`: PWA installable; service worker cache-first untuk shell aplikasi saja (API dan CDN selalu network). Nama cache saat ini: `inputin-v22`. **Setiap deploy yang mengubah `index.html` wajib menaikkan nama cache di `sw.js`**, kalau tidak PWA terpasang terus menyajikan tampilan lama.
 - Mobile-first, lebar acuan 390px; tampilan gelap/terang lewat variabel CSS di `:root` dan `html.dark`.
 - UI v10.0 (redesign Claude, 26 Nov 2026): navigasi bawah 5 tab (Beranda, Riwayat, tombol + tengah, Laporan, Lainnya); form Tambah memakai keypad angka; Beranda memakai kartu hero gradasi biru + diagram batang "Ke mana uangnya pergi"; Kelola Kategori pindah ke tab Lainnya; font Plus Jakarta Sans (Google Fonts, fallback font sistem bila gagal dimuat).
 - UI v10.1 (26 Nov 2026): Riwayat - filter kategori pindah ke bawah; chip Team satu baris lebar penuh tanpa geser, dropdown kategori lebar penuh di bawahnya.
@@ -53,7 +53,8 @@ Frontend dan backend terpisah penuh: frontend tidak menyimpan data, semua baca/t
 - UI v10.9 (28 Nov 2026): Tambah - Keterangan jadi WAJIB diisi: label bertanda * merah, tombol Simpan menolak bila kosong (pesan "Isi keterangan dulu." di atas tombol); berlaku untuk tambah dan ubah.
 - UI v10.10 (30 Nov 2026): Tambah Team 4 - tombol Team 4 di pil Team form Tambah, saringan Team di Riwayat, dan saringan Team di Laporan (butuh API v9.9-pages, kalau tidak Team 4 tersimpan jadi Team 1); Analisa + PDF ikut otomatis dari server.
 - UI v10.11 (30 Nov 2026): Hapus fitur Transaksi Otomatis - menu di Lainnya, halaman aturan, tombol Jalankan sekarang, dan jalan otomatis saat aplikasi dibuka dihapus (butuh API v9.10-pages); transaksi biasa tidak berubah.
-- Versi frontend saat ini: **v10.11-pages**.
+- UI v10.12 (1 Des 2026): Hapus Rata-rata per hari dari Analisa laporan (UI + PDF); data dan perhitungan lain tidak berubah.
+- Versi frontend saat ini: **v10.12-pages**.
 
 ### Backend (API)
 
@@ -139,6 +140,7 @@ icon-512.png    Ikon PWA 512px
 | v10.9-pages | 28 Nov 2026 | Tambah: Keterangan wajib diisi (tanda * merah, Simpan menolak bila kosong) |
 | v10.10-pages | 30 Nov 2026 | Tambah Team 4 (pil Tambah + saringan Riwayat/Laporan; butuh API v9.9) |
 | v10.11-pages | 30 Nov 2026 | Hapus fitur Transaksi Otomatis (menu + halaman aturan + jalan otomatis saat buka; butuh API v9.10) |
+| v10.12-pages | 1 Des 2026 | Hapus Rata-rata per hari dari Analisa laporan (UI + PDF); data tidak berubah |
 
 ## Catatan keamanan
 

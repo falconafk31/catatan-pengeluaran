@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.11-pages (redesign UI/UX) -->
+<!-- Inputin - Catatan Pengeluaran v10.12-pages (redesign UI/UX) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -397,7 +397,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.11</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.12</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -698,7 +698,6 @@ try {
             <div class="stat-grid">
               <div class="stat" v-if="analysis.bigCat"><div class="k">Kategori terbesar</div><div class="v">{{ analysis.bigCat.name }}</div><div class="s">{{ rupiah(analysis.bigCat.amount) }} ({{ analysis.bigCat.pct }}%)</div></div>
               <div class="stat" v-if="analysis.bigTeam"><div class="k">Team terbesar</div><div class="v">{{ analysis.bigTeam.name }}</div><div class="s">{{ rupiah(analysis.bigTeam.amount) }} ({{ analysis.bigTeam.pct }}%)</div></div>
-              <div class="stat"><div class="k">Rata-rata per hari</div><div class="v">{{ rupiah(analysis.avgDay) }}</div></div>
               <div class="stat" v-if="analysis.biggest"><div class="k">Transaksi terbesar</div><div class="v">{{ rupiah(analysis.biggest.amount) }}</div><div class="s">{{ shortDate(analysis.biggest.date) }} &middot; {{ analysis.biggest.note || analysis.biggest.category }}</div></div>
             </div>
           </div>
@@ -1016,7 +1015,8 @@ if (!window.Vue) {
         return { prevLabel: report.value.prevLabel, prevTotal: prev, prevCount: report.value.prevCount || 0, text: text, cls: cls };
       });
       // v9.7: Analisa sederhana - kategori terbesar, Team terbesar,
-      // rata-rata per hari, transaksi terbesar (dari data laporan penuh).
+      // transaksi terbesar (dari data laporan penuh).
+      // v10.12: Rata-rata per hari dihapus dari Analisa (UI + PDF) atas perintah Hades 1 Des 2026.
       var analysis = VueApi.computed(function () {
         if (!report.value || !report.value.total) return null;
         var total = report.value.total || 0;
@@ -1024,14 +1024,9 @@ if (!window.Vue) {
         var bigCat = perCat.length ? perCat[0] : null;
         var bigTeam = null;
         (report.value.perTeam || []).forEach(function (t) { if (!bigTeam || t.amount > bigTeam.amount) bigTeam = t; });
-        var days = 1;
-        if (reportType.value === '7hari') days = 7;
-        else if (reportType.value === 'bulanan') { var q = String(reportRef.value).split('-'); days = new Date(Number(q[0]), Number(q[1]), 0).getDate(); }
-        else if (reportType.value === 'tahunan') { var yy = Number(reportRef.value); days = (new Date(yy, 1, 29).getMonth() === 1) ? 366 : 365; }
         return {
           bigCat: bigCat ? { name: bigCat.name, amount: bigCat.amount, pct: total ? Math.round(bigCat.amount / total * 100) : 0 } : null,
           bigTeam: (!reportTeam.value && bigTeam && bigTeam.amount > 0) ? { name: bigTeam.name, amount: bigTeam.amount, pct: total ? Math.round(bigTeam.amount / total * 100) : 0 } : null,
-          avgDay: Math.round(total / days),
           biggest: report.value.biggest || null
         };
       });
@@ -1387,8 +1382,9 @@ if (!window.Vue) {
             return doc.lastAutoTable.finalY + 10;
           }
           // v9.7: Analisa sederhana - dari data penuh rep (bukan report.value
-          // yang ter-paging). Kategori terbesar, Team terbesar, rata-rata
-          // per hari, transaksi terbesar.
+          // yang ter-paging). Kategori terbesar, Team terbesar,
+          // transaksi terbesar.
+          // v10.12: Rata-rata per hari dihapus dari PDF atas perintah Hades 1 Des 2026.
           var anaLines = [];
           if (rep.total > 0) {
             var bc = (rep.perCategory && rep.perCategory[0]) || null;
@@ -1399,11 +1395,6 @@ if (!window.Vue) {
             // ke satu team (perbandingan 4 team hanya bermakna untuk
             // seluruh periode); tabel Per Team di PDF ikut tersaring.
             if (!reportTeam.value && bt && bt.amount > 0) anaLines.push(['Team terbesar', bt.name + ' - Rp' + fmt(bt.amount) + ' (' + Math.round(bt.amount / rep.total * 100) + '%)']);
-            var anaDays = 1;
-            if (reportType.value === '7hari') anaDays = 7;
-            else if (reportType.value === 'bulanan') { var aq = String(reportRef.value).split('-'); anaDays = new Date(Number(aq[0]), Number(aq[1]), 0).getDate(); }
-            else if (reportType.value === 'tahunan') { var ay = Number(reportRef.value); anaDays = (new Date(ay, 1, 29).getMonth() === 1) ? 366 : 365; }
-            anaLines.push(['Rata-rata per hari', 'Rp' + fmt(Math.round(rep.total / anaDays))]);
             if (rep.biggest) anaLines.push(['Transaksi terbesar', shortDate(rep.biggest.date) + ' - ' + (rep.biggest.note || rep.biggest.category) + ' - Rp' + fmt(rep.biggest.amount)]);
           }
           if (anaLines.length) {
