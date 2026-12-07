@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.13-pages (ganti nama Team) -->
+<!-- Inputin - Catatan Pengeluaran v10.14-pages (border navy team terpilih) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -335,13 +335,14 @@ try {
 </style>
 
 <style>
-/* v10.13 (7 Des 2026): Team jadi 5 nama, picker 2 baris (Opsi B), tetap pas 1 layar */
+/* v10.14 (7 Des 2026): border navy di team terpilih; Team 5 nama, picker 2 baris (Opsi B), tetap pas 1 layar */
 .add-fit .card { padding: 6px 16px; }
 .add-fit label.lbl { margin: 6px 2px 3px; }
 .add-fit .seg { padding: 3px; gap: 3px; }
 .add-fit .seg button { min-height: 30px; font-size: 13px; }
 .add-fit .seg.team-seg { flex-wrap: wrap; border-radius: 18px; }
 .add-fit .seg.team-seg button { flex: 1 1 30%; min-height: 28px; font-size: 12px; padding: 0 2px; border-radius: 12px; }
+.add-fit .seg.team-seg button.on { border: 2px solid var(--brand); }
 .add-fit .amount-card { padding: 6px 16px 8px; }
 .add-fit .amt-val { font-size: 32px; }
 .add-fit .keypad { margin-top: 8px; gap: 5px; }
@@ -399,7 +400,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.13</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.14</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
