@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.12-pages (redesign UI/UX) -->
+<!-- Inputin - Catatan Pengeluaran v10.13-pages (ganti nama Team) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -335,17 +335,19 @@ try {
 </style>
 
 <style>
-/* v10.8 (28 Nov 2026): tanggal + pencatat di atas (kartu pertama), Team kecil, pas 1 layar */
-.add-fit .card { padding: 8px 16px; }
-.add-fit label.lbl { margin: 8px 2px 4px; }
+/* v10.13 (7 Des 2026): Team jadi 5 nama, picker 2 baris (Opsi B), tetap pas 1 layar */
+.add-fit .card { padding: 6px 16px; }
+.add-fit label.lbl { margin: 6px 2px 3px; }
 .add-fit .seg { padding: 3px; gap: 3px; }
 .add-fit .seg button { min-height: 30px; font-size: 13px; }
+.add-fit .seg.team-seg { flex-wrap: wrap; border-radius: 18px; }
+.add-fit .seg.team-seg button { flex: 1 1 30%; min-height: 28px; font-size: 12px; padding: 0 2px; border-radius: 12px; }
 .add-fit .amount-card { padding: 6px 16px 8px; }
 .add-fit .amt-val { font-size: 32px; }
 .add-fit .keypad { margin-top: 8px; gap: 5px; }
 .add-fit .key { height: 38px; font-size: 20px; }
-.add-fit .save-bar { margin-top: 8px; }
-.add-fit .date-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.add-fit .save-bar { margin-top: 6px; }
+.add-fit .date-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .add-fit .date-row .chip { flex: 0 0 auto; padding: 0 12px; min-height: 36px; }
 .add-fit .date-row .date-field { flex: 1; min-width: 0; min-height: 40px; padding: 6px 12px; }
 .add-fit .by-field { min-height: 44px; }
@@ -397,7 +399,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.12</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.13</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -454,7 +456,7 @@ try {
             <div class="list-row" v-for="it in recentItems" :key="it.id">
               <div class="cat-ico" :style="{ background: catColor(it.category) }" v-html="catIconHtml(it.category)"></div>
               <div class="info">
-                <div class="ttl">{{ it.category }}<span class="tag">{{ it.team || 'Team 1' }}</span></div>
+                <div class="ttl">{{ it.category }}<span class="tag">{{ it.team || 'Team SANY 01' }}</span></div>
                 <div class="sub">{{ it.note || '-' }}<span v-if="it.by"> &middot; {{ it.by }}</span></div>
               </div>
               <div class="amt">{{ rupiah(it.amount) }}</div>
@@ -469,11 +471,12 @@ try {
 
         <div class="card" style="margin-top:8px">
           <label class="lbl" style="margin-top:0">Team</label>
-          <div class="seg">
-            <button type="button" :class="{ on: team === 'Team 1' }" @click="team = 'Team 1'">Team 1</button>
-            <button type="button" :class="{ on: team === 'Team 2' }" @click="team = 'Team 2'">Team 2</button>
-            <button type="button" :class="{ on: team === 'Team 3' }" @click="team = 'Team 3'">Team 3</button>
-            <button type="button" :class="{ on: team === 'Team 4' }" @click="team = 'Team 4'">Team 4</button>
+          <div class="seg team-seg">
+            <button type="button" :class="{ on: team === 'Team SANY 01' }" @click="team = 'Team SANY 01'">Team SANY 01</button>
+            <button type="button" :class="{ on: team === 'Team XCMG 03' }" @click="team = 'Team XCMG 03'">Team XCMG 03</button>
+            <button type="button" :class="{ on: team === 'Team XCMG 02' }" @click="team = 'Team XCMG 02'">Team XCMG 02</button>
+            <button type="button" :class="{ on: team === 'Team XCMG 04' }" @click="team = 'Team XCMG 04'">Team XCMG 04</button>
+            <button type="button" :class="{ on: team === 'Operasional' }" @click="team = 'Operasional'">Operasional</button>
           </div>
 
           <label class="lbl">Kategori</label>
@@ -611,10 +614,11 @@ try {
           <div class="filter-line">
             <div class="chip-scroll">
               <button class="chip" :class="{ on: filterTeam === '' }" @click="filterTeam = ''">Semua</button>
-              <button class="chip" :class="{ on: filterTeam === 'Team 1' }" @click="filterTeam = 'Team 1'">Team 1</button>
-              <button class="chip" :class="{ on: filterTeam === 'Team 2' }" @click="filterTeam = 'Team 2'">Team 2</button>
-              <button class="chip" :class="{ on: filterTeam === 'Team 3' }" @click="filterTeam = 'Team 3'">Team 3</button>
-              <button class="chip" :class="{ on: filterTeam === 'Team 4' }" @click="filterTeam = 'Team 4'">Team 4</button>
+              <button class="chip" :class="{ on: filterTeam === 'Team SANY 01' }" @click="filterTeam = 'Team SANY 01'">Team SANY 01</button>
+              <button class="chip" :class="{ on: filterTeam === 'Team XCMG 03' }" @click="filterTeam = 'Team XCMG 03'">Team XCMG 03</button>
+              <button class="chip" :class="{ on: filterTeam === 'Team XCMG 02' }" @click="filterTeam = 'Team XCMG 02'">Team XCMG 02</button>
+              <button class="chip" :class="{ on: filterTeam === 'Team XCMG 04' }" @click="filterTeam = 'Team XCMG 04'">Team XCMG 04</button>
+              <button class="chip" :class="{ on: filterTeam === 'Operasional' }" @click="filterTeam = 'Operasional'">Operasional</button>
             </div>
             <select class="field" v-model="filterCat" aria-label="Filter kategori"><option value="">Semua kategori</option><option v-for="c in categories" :key="c" :value="c">{{ c }}</option></select>
           </div>
@@ -638,7 +642,7 @@ try {
               <button class="tx-btn" :aria-expanded="expandedId === it.id" @click="toggleTx(it.id)">
                 <div class="cat-ico" :style="{ background: catColor(it.category) }" v-html="catIconHtml(it.category)"></div>
                 <div class="info" style="flex:1; min-width:0">
-                  <div class="list-row-ttl" style="font-size:14.5px; font-weight:700; display:flex; gap:6px; align-items:center">{{ it.category }}<span class="tag">{{ it.team || 'Team 1' }}</span></div>
+                  <div class="list-row-ttl" style="font-size:14.5px; font-weight:700; display:flex; gap:6px; align-items:center">{{ it.category }}<span class="tag">{{ it.team || 'Team SANY 01' }}</span></div>
                   <div class="sub" style="font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ it.note || '-' }}<span v-if="it.by"> &middot; {{ it.by }}</span></div>
                 </div>
                 <div class="amt" style="font-size:15px; font-weight:800; white-space:nowrap">{{ rupiah(it.amount) }}</div>
@@ -674,10 +678,11 @@ try {
         </div>
         <div class="chip-scroll" style="margin-top:10px">
           <button class="chip" :class="{ on: reportTeam === '' }" @click="reportTeam = ''; loadReport()">Semua team</button>
-          <button class="chip" :class="{ on: reportTeam === 'Team 1' }" @click="reportTeam = 'Team 1'; loadReport()">Team 1</button>
-          <button class="chip" :class="{ on: reportTeam === 'Team 2' }" @click="reportTeam = 'Team 2'; loadReport()">Team 2</button>
-          <button class="chip" :class="{ on: reportTeam === 'Team 3' }" @click="reportTeam = 'Team 3'; loadReport()">Team 3</button>
-          <button class="chip" :class="{ on: reportTeam === 'Team 4' }" @click="reportTeam = 'Team 4'; loadReport()">Team 4</button>
+          <button class="chip" :class="{ on: reportTeam === 'Team SANY 01' }" @click="reportTeam = 'Team SANY 01'; loadReport()">Team SANY 01</button>
+          <button class="chip" :class="{ on: reportTeam === 'Team XCMG 03' }" @click="reportTeam = 'Team XCMG 03'; loadReport()">Team XCMG 03</button>
+          <button class="chip" :class="{ on: reportTeam === 'Team XCMG 02' }" @click="reportTeam = 'Team XCMG 02'; loadReport()">Team XCMG 02</button>
+          <button class="chip" :class="{ on: reportTeam === 'Team XCMG 04' }" @click="reportTeam = 'Team XCMG 04'; loadReport()">Team XCMG 04</button>
+          <button class="chip" :class="{ on: reportTeam === 'Operasional' }" @click="reportTeam = 'Operasional'; loadReport()">Operasional</button>
         </div>
 
         <div class="loading-box" v-if="reportLoading"><span class="spin spin-lg"></span><span>Memuat laporan...</span></div>
@@ -724,7 +729,7 @@ try {
               <div class="list-row" v-for="it in visibleReportItems" :key="it.id">
                 <div class="cat-ico" :style="{ background: catColor(it.category) }" v-html="catIconHtml(it.category)"></div>
                 <div class="info">
-                  <div class="ttl">{{ it.category }}<span class="tag">{{ it.team || 'Team 1' }}</span></div>
+                  <div class="ttl">{{ it.category }}<span class="tag">{{ it.team || 'Team SANY 01' }}</span></div>
                   <div class="sub">{{ dayLabel(it.date) }} &middot; {{ it.note || '-' }}</div>
                 </div>
                 <div class="amt">{{ rupiah(it.amount) }}</div>
@@ -897,7 +902,7 @@ if (!window.Vue) {
       var newCatIcon = VueApi.ref('');
       var editCatIcon = VueApi.ref('');
       var form = VueApi.ref({ date: todayStr, amount: '', category: '', note: '', by: '' });
-      var team = VueApi.ref('Team 1');
+      var team = VueApi.ref('Team SANY 01');
       var filterTeam = VueApi.ref('');
       var reportTeam = VueApi.ref('');
       var saving = VueApi.ref(false);
@@ -937,7 +942,7 @@ if (!window.Vue) {
         var q = (search.value || '').toLowerCase().trim();
         return items.value.filter(function (it) {
           if (filterCat.value && it.category !== filterCat.value) return false;
-          if (filterTeam.value && (it.team || 'Team 1') !== filterTeam.value) return false;
+          if (filterTeam.value && (it.team || 'Team SANY 01') !== filterTeam.value) return false;
           if (!q) return true;
           var hay = (it.note + ' ' + it.category + ' ' + (it.by || '') + ' ' + String(it.amount)).toLowerCase();
           return hay.indexOf(q) !== -1;
@@ -1119,12 +1124,12 @@ if (!window.Vue) {
       }
       function resetForm() {
         form.value = { date: todayStr, amount: '', category: categories.value.length ? categories.value[0] : '', note: '', by: '' };
-        team.value = 'Team 1';
+        team.value = 'Team SANY 01';
       }
       function startEdit(it) {
         editingId.value = it.id;
         form.value = { date: it.date, amount: String(it.amount), category: it.category, note: it.note || '', by: it.by || '' };
-        team.value = it.team || 'Team 1';
+        team.value = it.team || 'Team SANY 01';
         saveErr.value = '';
         switchTab('add');
       }
@@ -1140,7 +1145,7 @@ if (!window.Vue) {
         if (!filteredItems.value.length) return;
         function esc(v) { var s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
         var lines = ['Tanggal,Team,Kategori,Keterangan,Dicatat Oleh,Jumlah (Rp)'];
-        filteredItems.value.forEach(function (it) { lines.push([it.date, it.team || 'Team 1', it.category, it.note || '', it.by || '', it.amount].map(esc).join(',')); });
+        filteredItems.value.forEach(function (it) { lines.push([it.date, it.team || 'Team SANY 01', it.category, it.note || '', it.by || '', it.amount].map(esc).join(',')); });
         var blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
@@ -1445,7 +1450,7 @@ if (!window.Vue) {
             var sorted = rep.items.slice().sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
             y = nextTable(Object.assign({}, tableOpts, {
               head: [['Tanggal', 'Team', 'Kategori', 'Keterangan', 'Jumlah (Rp)']],
-              body: sorted.map(function (it) { return [shortDate(it.date), it.team || 'Team 1', it.category, it.note || '-', fmt(it.amount)]; }),
+              body: sorted.map(function (it) { return [shortDate(it.date), it.team || 'Team SANY 01', it.category, it.note || '-', fmt(it.amount)]; }),
               foot: [['', '', '', 'Total', fmt(rep.total)]],
               columnStyles: { 0: { cellWidth: 24 }, 1: { cellWidth: 18 }, 2: { cellWidth: 30 }, 3: { cellWidth: 'auto' }, 4: { halign: 'right', cellWidth: 28 } }
             }), y);
