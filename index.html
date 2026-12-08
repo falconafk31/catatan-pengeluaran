@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.19-pages (spinner saat pindah periode Laporan) -->
+<!-- Inputin - Catatan Pengeluaran v10.20-pages (Rincian akordeon tanggal + Segarkan aplikasi) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -197,6 +197,20 @@ try {
   .rep-row:last-child { border-bottom: none; }
   .rep-row b { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .rep-row .cnt { font-size: 12px; color: var(--muted); }
+  button.rep-row { width: 100%; background: none; border-left: none; border-right: none; border-top: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .rep-row .d { flex: 1; min-width: 0; }
+  .rep-row .amt { font-weight: 800; }
+  .rep-row.zero { color: var(--muted); }
+  .chev { color: var(--muted); font-size: 18px; line-height: 1; transition: transform .15s; }
+  .chev.open { transform: rotate(90deg); }
+  .acc-body { padding: 2px 0 12px; border-bottom: 1px solid var(--line); }
+  .tx-mini { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .tx-mini .info { flex: 1; min-width: 0; }
+  .tx-mini .ttl { font-size: 13.5px; font-weight: 700; display: flex; gap: 6px; align-items: center; }
+  .tx-mini .sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-mini .amt { font-size: 13.5px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .toggle-line { display: block; width: 100%; background: none; border: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--brand); padding: 14px 0 10px; cursor: pointer; text-align: center; }
+  .loading-line { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 0; color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--line); }
 
   /* Menu Lainnya */
   .menu-row { width: 100%; display: flex; align-items: center; gap: 14px; background: none; border: none; text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; }
@@ -350,6 +364,7 @@ try {
 /* v10.17 (9 Des 2026): baris Dicatat jam lokal + label zona saat transaksi diketuk (Opsi A mockup); butuh createdTs API 9.13, fallback string created WIB */
 /* v10.18 (9 Des 2026): Laporan ambil semua item periode sekali (limit 0), klik halaman lokal instan seperti Riwayat (sebelumnya offset server, freeze beberapa detik) */
 /* v10.19 (9 Des 2026): spinner Memperbarui laporan + data lama diredupkan saat pindah bulan/tahun/periode; respons lama diabaikan bila pindah cepat */
+/* v10.20 (9 Des 2026): Rincian Opsi A - tanggal/bulan berisi saja + akordeon transaksi (spinner singkat), toggle tanggal kosong, label nama hari, tahunan ketuk bulan membuka bulanan; Lainnya: Hapus cache menjadi Segarkan aplikasi (buang cache shell + muat ulang versi terbaru, tetap login) */
 .add-fit .card { padding: 6px 16px; }
 .add-fit label.lbl { margin: 6px 2px 3px; }
 .add-fit .seg { padding: 3px; gap: 3px; }
@@ -414,7 +429,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.19</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.20</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -564,9 +579,9 @@ try {
             <span class="mt">Mode gelap</span>
             <span class="switch" :class="{ on: theme === 'dark' }"></span>
           </button>
-          <button class="menu-row" @click="clearCache">
+          <button class="menu-row" @click="refreshApp">
             <span class="mi"><svg class="ic"><use href="#i-refresh"/></svg></span>
-            <span class="mt">Hapus cache<div class="ms">{{ cacheInfo }}</div></span>
+            <span class="mt">Segarkan aplikasi<div class="ms">{{ cacheInfo }}</div></span>
           </button>
           <button v-if="showInstallBtn" class="menu-row" @click="installApp">
             <span class="mi"><svg class="ic"><use href="#i-phone"/></svg></span>
@@ -741,7 +756,29 @@ try {
           <div v-if="report.rows.length">
             <div class="sec-head"><h2>Rincian</h2></div>
             <div class="card flush">
-              <div class="rep-row" v-for="r in report.rows" :key="r.label"><span>{{ r.label }} <span class="cnt">({{ r.count }} transaksi)</span></span><b>{{ rupiah(r.total) }}</b></div>
+              <template v-for="r in visibleBuckets" :key="r.key">
+                <button class="rep-row" v-if="r.count" @click="toggleBucket(r)" :aria-expanded="openBucket === r.key">
+                  <span class="d"><b>{{ bucketLabel(r) }}</b> <span class="cnt">({{ r.count }} transaksi)</span></span>
+                  <b class="amt">{{ rupiah(r.total) }}</b>
+                  <span class="chev" :class="{ open: openBucket === r.key }">&rsaquo;</span>
+                </button>
+                <div class="rep-row zero" v-else>
+                  <span class="d"><b>{{ bucketLabel(r) }}</b> <span class="cnt">(0 transaksi)</span></span>
+                  <b class="amt">{{ rupiah(r.total) }}</b>
+                </div>
+                <div class="loading-line" v-if="bucketLoading === r.key"><span class="spin"></span><span>Memuat transaksi...</span></div>
+                <div class="acc-body" v-if="openBucket === r.key">
+                  <div class="tx-mini" v-for="it in bucketItems(r)" :key="it.id">
+                    <div class="cat-ico sm" :style="{ background: catColor(it.category) }" v-html="catIconHtml(it.category)"></div>
+                    <div class="info">
+                      <div class="ttl">{{ it.category }}<span class="tag">{{ it.team || 'Team SANY 01' }}</span></div>
+                      <div class="sub">{{ it.note || '-' }}<span v-if="it.by"> &middot; {{ it.by }}</span></div>
+                    </div>
+                    <div class="amt">{{ rupiah(it.amount) }}</div>
+                  </div>
+                </div>
+              </template>
+              <button class="toggle-line" v-if="emptyBucketCount" @click="showEmptyBuckets = !showEmptyBuckets">{{ showEmptyBuckets ? 'Sembunyikan' : 'Tampilkan' }} {{ reportType === 'tahunan' ? 'bulan' : 'tanggal' }} kosong ({{ emptyBucketCount }})</button>
             </div>
           </div>
 
@@ -960,7 +997,7 @@ if (!window.Vue) {
         var c = readCache(month.value);
         var n = summary.value ? summary.value.count : 0;
         if (!c) return 'Belum ada data tersimpan di HP';
-        return 'Tersimpan: ' + n + ' transaksi ' + monthLabel.value;
+        return 'Data tersimpan di HP: ' + n + ' transaksi ' + monthLabel.value;
       });
       var catList = VueApi.computed(function () {
         var per = summary.value.perCategory || {};
@@ -996,6 +1033,17 @@ if (!window.Vue) {
         return order.map(function (d) { return groups[d]; });
       });
       var reportPageCount = VueApi.computed(function () { return report.value ? Math.max(1, Math.ceil(report.value.items.length / PAGE_SIZE)) : 1; });
+      var openBucket = VueApi.ref(null);
+      var bucketLoading = VueApi.ref(null);
+      var showEmptyBuckets = VueApi.ref(false);
+      var visibleBuckets = VueApi.computed(function () {
+        if (!report.value) return [];
+        return report.value.rows.filter(function (r) { return r.count > 0 || showEmptyBuckets.value; });
+      });
+      var emptyBucketCount = VueApi.computed(function () {
+        if (!report.value) return 0;
+        return report.value.rows.filter(function (r) { return !r.count; }).length;
+      });
       var visibleReportItems = VueApi.computed(function () {
         if (!report.value) return [];
         var p = Math.min(reportPage.value, reportPageCount.value);
@@ -1125,10 +1173,20 @@ if (!window.Vue) {
         call('logout', token.value).catch(function () {});
         clearSession();
       }
-      function clearCache() {
+      function refreshApp() {
+        // v10.20: Segarkan aplikasi - buang cache data + cache shell PWA lalu
+        // muat ulang, supaya versi terbaru terambil. Tetap login (token utuh),
+        // data transaksi aman di spreadsheet.
         try { localStorage.removeItem('cp_cache'); } catch (e) {}
-        showToast('Cache dibersihkan. Memuat data terbaru...');
-        refresh(true);
+        if (!navigator.onLine) { showToast('Tidak ada koneksi. Data tersimpan tetap bisa dibuka.'); refresh(true); return; }
+        showToast('Menyegarkan aplikasi...');
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          }).then(function () { location.reload(); }).catch(function () { location.reload(); });
+        } else {
+          location.reload();
+        }
       }
       function loadCategories() {
         call('getCategories', token.value).then(function (cats) {
@@ -1365,8 +1423,42 @@ if (!window.Vue) {
           if (seq !== reportSeq) return; // respons lama, periode sudah pindah lagi
           report.value = r;
           reportPage.value = 1;
+          openBucket.value = null;
+          bucketLoading.value = null;
+          showEmptyBuckets.value = false;
           reportLoading.value = false;
         }).catch(function (e) { if (seq !== reportSeq) return; reportLoading.value = false; if (String(e).indexOf('token') !== -1) { clearSession(); return; } reportErr.value = e || 'Gagal memuat laporan.'; });
+      }
+      var DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      function bucketLabel(r) {
+        var k = String(r.key || '');
+        if (k.length === 10) {
+          var p = k.split('-');
+          var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+          return DAYS_ID[d.getDay()] + ', ' + Number(p[2]) + ' ' + MONTHS_SHORT[Number(p[1]) - 1];
+        }
+        if (k.length === 7) return r.label + ' ' + k.slice(0, 4);
+        return r.label;
+      }
+      function bucketItems(r) {
+        if (!report.value) return [];
+        return report.value.items.filter(function (it) { return it.date === r.key; });
+      }
+      function toggleBucket(r) {
+        if (reportType.value === 'tahunan') {
+          reportType.value = 'bulanan';
+          reportRef.value = r.key;
+          loadReport();
+          return;
+        }
+        if (!r.count) return;
+        if (openBucket.value === r.key) { openBucket.value = null; return; }
+        // Data sudah ada di HP; spinner singkat sebagai penanda ketukan.
+        bucketLoading.value = r.key;
+        openBucket.value = null;
+        setTimeout(function () {
+          if (bucketLoading.value === r.key) { bucketLoading.value = null; openBucket.value = r.key; }
+        }, 350);
       }
       function gotoReportPage(p) {
         p = Math.max(1, Math.min(reportPageCount.value, p));
@@ -1605,7 +1697,7 @@ if (!window.Vue) {
       VueApi.onMounted(function () {
         if (token.value) { loggedIn.value = true; boot(); }
       });
-      return { catStrong: catStrong, pctOf: pctOf, expandedId: expandedId, toggleTx: toggleTx, showMore: showMore, showDetails: showDetails, showCatSheet: showCatSheet, shiftMonth: shiftMonth, shiftReport: shiftReport, keyPress: keyPress, keyDel: keyDel, keyClear: keyClear, amountText: amountText, animTotal: animTotal, todayStr: todayStr, yesterdayStr: yesterdayStr, loggedIn: loggedIn, pw: pw, loginBusy: loginBusy, loginErr: loginErr, tab: tab, tabTitle: tabTitle, month: month, monthLabel: monthLabel, summary: summary, catList: catList, items: items, filteredItems: filteredItems, recentItems: recentItems, groupedItems: groupedItems, categories: categories, search: search, filterCat: filterCat, filterTeam: filterTeam, reportTeam: reportTeam, analysis: analysis, cacheInfo: cacheInfo, editingId: editingId, loading: loading, editingCat: editingCat, editCatName: editCatName, newCatName: newCatName, catErr: catErr, confirmDelete: confirmDelete, deleting: deleting, monthCompare: monthCompare, form: form, team: team, saving: saving, saveErr: saveErr, listErr: listErr, historyPage: historyPage, historyPageCount: historyPageCount, gotoHistoryPage: gotoHistoryPage, pageList: pageList, reportPage: reportPage, reportPageCount: reportPageCount, gotoReportPage: gotoReportPage, visibleReportItems: visibleReportItems, toast: toast, reportType: reportType, reportRef: reportRef, report: report, reportLoading: reportLoading, reportErr: reportErr, pdfBusy: pdfBusy, pdfErr: pdfErr, loadErr: loadErr, theme: theme, toggleTheme: toggleTheme, rupiah: rupiah, catColor: catColor, catIconHtml: catIconHtml, iconSvg: iconSvg, ICON_PATHS: ICON_PATHS, newCatIcon: newCatIcon, editCatIcon: editCatIcon, dayLabel: dayLabel, createdLabel: createdLabel, shortDate: shortDate, barWidth: barWidth, doLogin: doLogin, doLogout: doLogout, clearCache: clearCache, installApp: installApp, showInstallBtn: showInstallBtn, refresh: refresh, switchTab: switchTab, goAdd: goAdd, startEdit: startEdit, cancelEdit: cancelEdit, downloadCsv: downloadCsv, startCatEdit: startCatEdit, cancelCatEdit: cancelCatEdit, saveCatEdit: saveCatEdit, addCat: addCat, deleteCat: deleteCat, doSave: doSave, doDelete: doDelete, cancelDelete: cancelDelete, confirmDeleteYes: confirmDeleteYes, onReportType: onReportType, loadReport: loadReport, downloadPdf: downloadPdf };
+      return { catStrong: catStrong, pctOf: pctOf, expandedId: expandedId, toggleTx: toggleTx, showMore: showMore, showDetails: showDetails, showCatSheet: showCatSheet, shiftMonth: shiftMonth, shiftReport: shiftReport, keyPress: keyPress, keyDel: keyDel, keyClear: keyClear, amountText: amountText, animTotal: animTotal, todayStr: todayStr, yesterdayStr: yesterdayStr, loggedIn: loggedIn, pw: pw, loginBusy: loginBusy, loginErr: loginErr, tab: tab, tabTitle: tabTitle, month: month, monthLabel: monthLabel, summary: summary, catList: catList, items: items, filteredItems: filteredItems, recentItems: recentItems, groupedItems: groupedItems, categories: categories, search: search, filterCat: filterCat, filterTeam: filterTeam, reportTeam: reportTeam, analysis: analysis, cacheInfo: cacheInfo, editingId: editingId, loading: loading, editingCat: editingCat, editCatName: editCatName, newCatName: newCatName, catErr: catErr, confirmDelete: confirmDelete, deleting: deleting, monthCompare: monthCompare, form: form, team: team, saving: saving, saveErr: saveErr, listErr: listErr, historyPage: historyPage, historyPageCount: historyPageCount, gotoHistoryPage: gotoHistoryPage, pageList: pageList, reportPage: reportPage, reportPageCount: reportPageCount, gotoReportPage: gotoReportPage, visibleReportItems: visibleReportItems, openBucket: openBucket, bucketLoading: bucketLoading, showEmptyBuckets: showEmptyBuckets, visibleBuckets: visibleBuckets, emptyBucketCount: emptyBucketCount, bucketLabel: bucketLabel, bucketItems: bucketItems, toggleBucket: toggleBucket, toast: toast, reportType: reportType, reportRef: reportRef, report: report, reportLoading: reportLoading, reportErr: reportErr, pdfBusy: pdfBusy, pdfErr: pdfErr, loadErr: loadErr, theme: theme, toggleTheme: toggleTheme, rupiah: rupiah, catColor: catColor, catIconHtml: catIconHtml, iconSvg: iconSvg, ICON_PATHS: ICON_PATHS, newCatIcon: newCatIcon, editCatIcon: editCatIcon, dayLabel: dayLabel, createdLabel: createdLabel, shortDate: shortDate, barWidth: barWidth, doLogin: doLogin, doLogout: doLogout, refreshApp: refreshApp, installApp: installApp, showInstallBtn: showInstallBtn, refresh: refresh, switchTab: switchTab, goAdd: goAdd, startEdit: startEdit, cancelEdit: cancelEdit, downloadCsv: downloadCsv, startCatEdit: startCatEdit, cancelCatEdit: cancelCatEdit, saveCatEdit: saveCatEdit, addCat: addCat, deleteCat: deleteCat, doSave: doSave, doDelete: doDelete, cancelDelete: cancelDelete, confirmDeleteYes: confirmDeleteYes, onReportType: onReportType, loadReport: loadReport, downloadPdf: downloadPdf };
     }
   }).mount('#app');
 }
