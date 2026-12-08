@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.17-pages (Waktu Catat jam lokal saat transaksi diketuk) -->
+<!-- Inputin - Catatan Pengeluaran v10.18-pages (halaman Laporan lokal, klik halaman instan) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -346,6 +346,7 @@ try {
 /* v10.15 (8 Des 2026): urutan team SANY 01, XCMG 02, XCMG 03, XCMG 04, Operasional (picker + chip Riwayat + chip Laporan); border navy di team terpilih tetap */
 /* v10.16 (9 Des 2026): pagination nomor halaman 20/hal di Riwayat + Laporan (Opsi B mockup); total judul hari = total hari penuh; PDF tetap semua item */
 /* v10.17 (9 Des 2026): baris Dicatat jam lokal + label zona saat transaksi diketuk (Opsi A mockup); butuh createdTs API 9.13, fallback string created WIB */
+/* v10.18 (9 Des 2026): Laporan ambil semua item periode sekali (limit 0), klik halaman lokal instan seperti Riwayat (sebelumnya offset server, freeze beberapa detik) */
 .add-fit .card { padding: 6px 16px; }
 .add-fit label.lbl { margin: 6px 2px 3px; }
 .add-fit .seg { padding: 3px; gap: 3px; }
@@ -410,7 +411,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.17</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.18</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -754,12 +755,12 @@ try {
             </div>
           </div>
           <div class="pager" v-if="reportPageCount > 1">
-            <button class="pg" :disabled="reportLoading || reportPage <= 1" @click="gotoReportPage(reportPage - 1)" aria-label="Halaman sebelumnya">&lsaquo;</button>
+            <button class="pg" :disabled="reportPage <= 1" @click="gotoReportPage(reportPage - 1)" aria-label="Halaman sebelumnya">&lsaquo;</button>
             <template v-for="(p, i) in pageList(reportPage, reportPageCount)" :key="i">
               <span class="pg-dots" v-if="p === '…'">&hellip;</span>
-              <button class="pg" :class="{ on: p === reportPage }" :disabled="reportLoading" v-else @click="gotoReportPage(p)">{{ p }}</button>
+              <button class="pg" :class="{ on: p === reportPage }" v-else @click="gotoReportPage(p)">{{ p }}</button>
             </template>
-            <button class="pg" :disabled="reportLoading || reportPage >= reportPageCount" @click="gotoReportPage(reportPage + 1)" aria-label="Halaman berikutnya">&rsaquo;</button>
+            <button class="pg" :disabled="reportPage >= reportPageCount" @click="gotoReportPage(reportPage + 1)" aria-label="Halaman berikutnya">&rsaquo;</button>
           </div>
           <div class="page-note" v-if="report.itemsTotal">Halaman {{ reportPage }} dari {{ reportPageCount }} &middot; 20 per halaman &middot; {{ report.itemsTotal }} transaksi</div>
         </div>
@@ -990,8 +991,12 @@ if (!window.Vue) {
         });
         return order.map(function (d) { return groups[d]; });
       });
-      var visibleReportItems = VueApi.computed(function () { return report.value ? report.value.items : []; });
-      var reportPageCount = VueApi.computed(function () { return report.value ? Math.max(1, Math.ceil(report.value.itemsTotal / PAGE_SIZE)) : 1; });
+      var reportPageCount = VueApi.computed(function () { return report.value ? Math.max(1, Math.ceil(report.value.items.length / PAGE_SIZE)) : 1; });
+      var visibleReportItems = VueApi.computed(function () {
+        if (!report.value) return [];
+        var p = Math.min(reportPage.value, reportPageCount.value);
+        return report.value.items.slice((p - 1) * PAGE_SIZE, p * PAGE_SIZE);
+      });
       VueApi.watch([search, filterCat, filterTeam, month], function () { historyPage.value = 1; });
       VueApi.watch(historyPageCount, function (n) { if (historyPage.value > n) historyPage.value = n; });
       function rupiah(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
@@ -1329,9 +1334,9 @@ if (!window.Vue) {
         return today.getFullYear();
       }
       function onReportType(t) { reportType.value = t; reportRef.value = defaultRefFor(t); loadReport(); }
-      // v10.16: pagination nomor halaman. Laporan memakai offset server
-      // (afterId kosong); Analisa tetap dihitung server dari seluruh periode,
-      // PDF tetap limit 0 (semua item).
+      // v10.16: pagination nomor halaman 20/hal. v10.18: Laporan ambil semua
+      // item periode sekali (limit 0, seperti PDF), halaman diganti lokal
+      // supaya klik halaman instan; Analisa tetap dari server, PDF tetap semua.
       function pageList(cur, total) {
         if (total <= 7) { var all = []; for (var i = 1; i <= total; i++) all.push(i); return all; }
         var set = [1, cur - 1, cur, cur + 1, total].filter(function (n, idx, a) { return n >= 1 && n <= total && a.indexOf(n) === idx; }).sort(function (a, b) { return a - b; });
@@ -1347,20 +1352,19 @@ if (!window.Vue) {
         var el = document.getElementById('history-top');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      function fetchReportPage(p) {
+      function loadReport() {
         reportLoading.value = true;
         reportErr.value = '';
-        call('getReport', token.value, reportType.value, reportRef.value, (p - 1) * PAGE_SIZE, PAGE_SIZE, '', reportTeam.value).then(function (r) {
+        call('getReport', token.value, reportType.value, reportRef.value, 0, 0, '', reportTeam.value).then(function (r) {
           report.value = r;
-          reportPage.value = p;
+          reportPage.value = 1;
           reportLoading.value = false;
         }).catch(function (e) { reportLoading.value = false; if (String(e).indexOf('token') !== -1) { clearSession(); return; } reportErr.value = e || 'Gagal memuat laporan.'; });
       }
-      function loadReport() { fetchReportPage(1); }
       function gotoReportPage(p) {
         p = Math.max(1, Math.min(reportPageCount.value, p));
-        if (reportLoading.value || p === reportPage.value) return;
-        fetchReportPage(p);
+        if (p === reportPage.value) return;
+        reportPage.value = p;
         var el = document.getElementById('report-detail');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
