@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.21-pages (keterangan Segarkan aplikasi: data di server) -->
+<!-- Inputin - Catatan Pengeluaran v10.22-pages (spinner Riwayat saat pindah halaman/bulan) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -245,6 +245,8 @@ try {
   .loading-box { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 0 4px; color: var(--muted); font-size: 13px; }
   .rep-body { margin-top: 14px; transition: opacity .15s ease; }
   .rep-body.dim { opacity: .45; pointer-events: none; }
+  .dim-wrap { transition: opacity .15s ease; }
+  .dim-wrap.dim { opacity: .45; pointer-events: none; }
   .skel { background: var(--track); border-radius: 12px; animation: skel-pulse 1.2s ease-in-out infinite; }
   @keyframes skel-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
   .skel-total { height: 42px; width: 62%; margin: 6px 0 4px; }
@@ -429,7 +431,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.21</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.22</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -665,6 +667,9 @@ try {
         </div>
         <div v-else-if="filteredItems.length === 0" class="empty-note" style="margin-top:16px; text-align:center">Tidak ada transaksi yang cocok dengan filter.</div>
 
+        <div class="loading-box" v-if="loading && items.length"><span class="spin"></span><span>Memperbarui data...</span></div>
+        <div class="loading-box" v-if="historyPageLoading"><span class="spin"></span><span>Memuat halaman...</span></div>
+        <div class="dim-wrap" :class="{ dim: loading || historyPageLoading }">
         <div v-for="g in groupedItems" :key="g.label">
           <div class="day-head"><span>{{ g.label }}</span><span class="num">{{ rupiah(g.total) }}</span></div>
           <div class="card flush">
@@ -694,6 +699,7 @@ try {
           <button class="pg" :disabled="historyPage >= historyPageCount" @click="gotoHistoryPage(historyPage + 1)" aria-label="Halaman berikutnya">&rsaquo;</button>
         </div>
         <div class="page-note" v-if="filteredItems.length">Halaman {{ historyPage }} dari {{ historyPageCount }} &middot; 20 per halaman &middot; {{ filteredItems.length }} transaksi</div>
+        </div>
         <div class="err" v-if="listErr">{{ listErr }}</div>
       </section>
 
@@ -976,6 +982,7 @@ if (!window.Vue) {
       var deleting = VueApi.ref(false);
       var PAGE_SIZE = 20; // v10.16: pagination nomor halaman (Riwayat + Laporan)
       var historyPage = VueApi.ref(1);
+      var historyPageLoading = VueApi.ref(false);
       var reportPage = VueApi.ref(1);
       var toast = VueApi.ref('');
       var reportType = VueApi.ref('bulanan');
@@ -1402,11 +1409,17 @@ if (!window.Vue) {
       }
       function gotoHistoryPage(p) {
         p = Math.max(1, Math.min(historyPageCount.value, p));
-        if (p === historyPage.value) return;
-        historyPage.value = p;
-        expandedId.value = null;
-        var el = document.getElementById('history-top');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (p === historyPage.value || historyPageLoading.value) return;
+        // v10.22: spinner singkat + daftar diredupkan supaya pindah halaman
+        // terasa merespons, bukan freeze, walau data sudah lokal.
+        historyPageLoading.value = true;
+        setTimeout(function () {
+          historyPage.value = p;
+          expandedId.value = null;
+          historyPageLoading.value = false;
+          var el = document.getElementById('history-top');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 300);
       }
       var reportSeq = 0;
       function loadReport() {
@@ -1691,7 +1704,7 @@ if (!window.Vue) {
       VueApi.onMounted(function () {
         if (token.value) { loggedIn.value = true; boot(); }
       });
-      return { catStrong: catStrong, pctOf: pctOf, expandedId: expandedId, toggleTx: toggleTx, showMore: showMore, showDetails: showDetails, showCatSheet: showCatSheet, shiftMonth: shiftMonth, shiftReport: shiftReport, keyPress: keyPress, keyDel: keyDel, keyClear: keyClear, amountText: amountText, animTotal: animTotal, todayStr: todayStr, yesterdayStr: yesterdayStr, loggedIn: loggedIn, pw: pw, loginBusy: loginBusy, loginErr: loginErr, tab: tab, tabTitle: tabTitle, month: month, monthLabel: monthLabel, summary: summary, catList: catList, items: items, filteredItems: filteredItems, recentItems: recentItems, groupedItems: groupedItems, categories: categories, search: search, filterCat: filterCat, filterTeam: filterTeam, reportTeam: reportTeam, analysis: analysis, editingId: editingId, loading: loading, editingCat: editingCat, editCatName: editCatName, newCatName: newCatName, catErr: catErr, confirmDelete: confirmDelete, deleting: deleting, monthCompare: monthCompare, form: form, team: team, saving: saving, saveErr: saveErr, listErr: listErr, historyPage: historyPage, historyPageCount: historyPageCount, gotoHistoryPage: gotoHistoryPage, pageList: pageList, reportPage: reportPage, reportPageCount: reportPageCount, gotoReportPage: gotoReportPage, visibleReportItems: visibleReportItems, openBucket: openBucket, bucketLoading: bucketLoading, showEmptyBuckets: showEmptyBuckets, visibleBuckets: visibleBuckets, emptyBucketCount: emptyBucketCount, bucketLabel: bucketLabel, bucketItems: bucketItems, toggleBucket: toggleBucket, toast: toast, reportType: reportType, reportRef: reportRef, report: report, reportLoading: reportLoading, reportErr: reportErr, pdfBusy: pdfBusy, pdfErr: pdfErr, loadErr: loadErr, theme: theme, toggleTheme: toggleTheme, rupiah: rupiah, catColor: catColor, catIconHtml: catIconHtml, iconSvg: iconSvg, ICON_PATHS: ICON_PATHS, newCatIcon: newCatIcon, editCatIcon: editCatIcon, dayLabel: dayLabel, createdLabel: createdLabel, shortDate: shortDate, barWidth: barWidth, doLogin: doLogin, doLogout: doLogout, refreshApp: refreshApp, installApp: installApp, showInstallBtn: showInstallBtn, refresh: refresh, switchTab: switchTab, goAdd: goAdd, startEdit: startEdit, cancelEdit: cancelEdit, downloadCsv: downloadCsv, startCatEdit: startCatEdit, cancelCatEdit: cancelCatEdit, saveCatEdit: saveCatEdit, addCat: addCat, deleteCat: deleteCat, doSave: doSave, doDelete: doDelete, cancelDelete: cancelDelete, confirmDeleteYes: confirmDeleteYes, onReportType: onReportType, loadReport: loadReport, downloadPdf: downloadPdf };
+      return { catStrong: catStrong, pctOf: pctOf, expandedId: expandedId, toggleTx: toggleTx, showMore: showMore, showDetails: showDetails, showCatSheet: showCatSheet, shiftMonth: shiftMonth, shiftReport: shiftReport, keyPress: keyPress, keyDel: keyDel, keyClear: keyClear, amountText: amountText, animTotal: animTotal, todayStr: todayStr, yesterdayStr: yesterdayStr, loggedIn: loggedIn, pw: pw, loginBusy: loginBusy, loginErr: loginErr, tab: tab, tabTitle: tabTitle, month: month, monthLabel: monthLabel, summary: summary, catList: catList, items: items, filteredItems: filteredItems, recentItems: recentItems, groupedItems: groupedItems, categories: categories, search: search, filterCat: filterCat, filterTeam: filterTeam, reportTeam: reportTeam, analysis: analysis, editingId: editingId, loading: loading, editingCat: editingCat, editCatName: editCatName, newCatName: newCatName, catErr: catErr, confirmDelete: confirmDelete, deleting: deleting, monthCompare: monthCompare, form: form, team: team, saving: saving, saveErr: saveErr, listErr: listErr, historyPage: historyPage, historyPageLoading: historyPageLoading, historyPageCount: historyPageCount, gotoHistoryPage: gotoHistoryPage, pageList: pageList, reportPage: reportPage, reportPageCount: reportPageCount, gotoReportPage: gotoReportPage, visibleReportItems: visibleReportItems, openBucket: openBucket, bucketLoading: bucketLoading, showEmptyBuckets: showEmptyBuckets, visibleBuckets: visibleBuckets, emptyBucketCount: emptyBucketCount, bucketLabel: bucketLabel, bucketItems: bucketItems, toggleBucket: toggleBucket, toast: toast, reportType: reportType, reportRef: reportRef, report: report, reportLoading: reportLoading, reportErr: reportErr, pdfBusy: pdfBusy, pdfErr: pdfErr, loadErr: loadErr, theme: theme, toggleTheme: toggleTheme, rupiah: rupiah, catColor: catColor, catIconHtml: catIconHtml, iconSvg: iconSvg, ICON_PATHS: ICON_PATHS, newCatIcon: newCatIcon, editCatIcon: editCatIcon, dayLabel: dayLabel, createdLabel: createdLabel, shortDate: shortDate, barWidth: barWidth, doLogin: doLogin, doLogout: doLogout, refreshApp: refreshApp, installApp: installApp, showInstallBtn: showInstallBtn, refresh: refresh, switchTab: switchTab, goAdd: goAdd, startEdit: startEdit, cancelEdit: cancelEdit, downloadCsv: downloadCsv, startCatEdit: startCatEdit, cancelCatEdit: cancelCatEdit, saveCatEdit: saveCatEdit, addCat: addCat, deleteCat: deleteCat, doSave: doSave, doDelete: doDelete, cancelDelete: cancelDelete, confirmDeleteYes: confirmDeleteYes, onReportType: onReportType, loadReport: loadReport, downloadPdf: downloadPdf };
     }
   }).mount('#app');
 }
