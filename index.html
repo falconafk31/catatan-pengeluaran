@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.24-pages (field mode terang lebih terlihat bisa diketuk) -->
+<!-- Inputin - Catatan Pengeluaran v10.25-pages (form ringkas, keypad maksimal Opsi B) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -373,21 +373,28 @@ try {
 /* v10.19 (9 Des 2026): spinner Memperbarui laporan + data lama diredupkan saat pindah bulan/tahun/periode; respons lama diabaikan bila pindah cepat */
 /* v10.20 (9 Des 2026): Rincian Opsi A - tanggal/bulan berisi saja + akordeon transaksi (spinner singkat), toggle tanggal kosong, label nama hari, tahunan ketuk bulan membuka bulanan; Lainnya: Hapus cache menjadi Segarkan aplikasi (buang cache shell + muat ulang versi terbaru, tetap login) */
 .add-fit .card { padding: 6px 16px; }
-.add-fit label.lbl { margin: 6px 2px 3px; }
+.add-fit label.lbl { margin: 4px 2px 2px; }
 .add-fit .seg { padding: 3px; gap: 3px; }
 .add-fit .seg button { min-height: 30px; font-size: 13px; }
 .add-fit .seg.team-seg { flex-wrap: wrap; border-radius: 18px; }
 .add-fit .seg.team-seg button { flex: 1 1 30%; min-height: 28px; font-size: 12px; padding: 0 2px; border-radius: 12px; }
 .add-fit .seg.team-seg button.on { border: 2px solid var(--brand); }
-.add-fit .amount-card { padding: 6px 16px 8px; }
-.add-fit .amt-val { font-size: 32px; }
-.add-fit .keypad { margin-top: 8px; gap: 5px; }
-.add-fit .key { height: 38px; font-size: 20px; }
+.add-fit .amount-card { padding: 4px 16px 6px; }
+.add-fit .amt-val { font-size: 30px; }
+.add-fit .keypad { margin-top: 8px; gap: 6px; }
+.add-fit .key { height: 52px; font-size: 24px; }
 .add-fit .save-bar { margin-top: 6px; }
 .add-fit .date-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .add-fit .date-row .chip { flex: 0 0 auto; padding: 0 12px; min-height: 36px; }
 .add-fit .date-row .date-field { flex: 1; min-width: 0; min-height: 40px; padding: 6px 12px; }
-.add-fit .by-field { min-height: 44px; }
+.add-fit .by-field { min-height: 40px; }
+/* v10.25 Opsi B: Kategori/Keterangan/Dicatat oleh lebih kecil, ruangnya
+   untuk tombol angka + hapus yang lebih besar, tetap 1 layar */
+.add-fit .field { min-height: 40px; padding: 7px 16px; }
+.add-fit .cat-pick { padding: 5px 12px; }
+.add-fit .cat-pick .cat-ico { width: 30px; height: 30px; flex-basis: 30px; }
+.add-fit .cat-pick .cat-ico svg { width: 17px; height: 17px; }
+.add-fit .key.alt { font-size: 21px; }
 </style>
 
 <style>
@@ -436,7 +443,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.24</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.25</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
