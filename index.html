@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.23-pages (Detail transaksi hanya di laporan harian) -->
+<!-- Inputin - Catatan Pengeluaran v10.24-pages (field mode terang lebih terlihat bisa diketuk) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -30,7 +30,7 @@ try {
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <style>
   /* Inputin UI v10 - redesign tampilan (FE saja, API tidak berubah) */
-  :root { --bg: #F3F5F9; --surface: #FFFFFF; --ink: #111827; --muted: #6B7280; --line: #E5E8EF; --field: #F1F3F8; --brand: #1F4E79; --brand-2: #2F6EA6; --brand-soft: #E6EEF7; --danger: #B42318; --danger-soft: #FDECEA; --ok: #166534; --ok-soft: #E3F4E8; --track: #E9EDF4; --toast-bg: #111827; --toast-fg: #fff; --shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 20px rgba(16,24,40,.06); --nav-h: 64px; color-scheme: light; }
+  :root { --bg: #F3F5F9; --surface: #FFFFFF; --ink: #111827; --muted: #6B7280; --line: #D8DEEA; --field: #E3E9F3; --brand: #1F4E79; --brand-2: #2F6EA6; --brand-soft: #E6EEF7; --danger: #B42318; --danger-soft: #FDECEA; --ok: #166534; --ok-soft: #E3F4E8; --track: #E9EDF4; --toast-bg: #111827; --toast-fg: #fff; --shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 20px rgba(16,24,40,.06); --nav-h: 64px; color-scheme: light; }
   html.dark { --bg: #14141F; --surface: #1E1E30; --ink: #F0EEE9; --muted: #A3A3B5; --line: #2F2F46; --field: #2A2A40; --brand: #5B9BD5; --brand-2: #2F6EA6; --brand-soft: #25324A; --danger: #F28B7E; --danger-soft: #3A2320; --ok: #4ADE80; --ok-soft: #1E3326; --track: #2D2D44; --toast-bg: #F0EEE9; --toast-fg: #111827; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme: dark; }
   * { box-sizing: border-box; }
   [v-cloak] { display: none; }
@@ -113,6 +113,11 @@ try {
   label.lbl { display: block; font-size: 13px; font-weight: 700; margin: 16px 2px 8px; }
   .field { width: 100%; padding: 12px 16px; font-size: 16px; border: 2px solid transparent; border-radius: 16px; background: var(--field); color: var(--ink); min-height: 48px; }
   .field:focus { outline: none; border-color: var(--brand-2); }
+  /* v10.24: mode terang - field/stepper/chip/seg diberi garis tepi supaya
+     terlihat bisa diketuk (termasuk penggeser bulan Riwayat & Laporan) */
+  html:not(.dark) .field { border-color: var(--line); }
+  html:not(.dark) .stepper.plain .step-btn, html:not(.dark) .stepper.plain input, html:not(.dark) .chip, html:not(.dark) .seg { border: 1.5px solid var(--line); }
+  html:not(.dark) .chip.on { border-color: var(--brand); }
   .amount-card { text-align: center; padding: 18px 16px 16px; }
   .amount-card .hint { margin-bottom: 4px; }
   .amount-row { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
@@ -431,7 +436,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.23</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.24</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
