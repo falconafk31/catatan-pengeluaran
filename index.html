@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.22-pages (spinner Riwayat saat pindah halaman/bulan) -->
+<!-- Inputin - Catatan Pengeluaran v10.23-pages (Detail transaksi hanya di laporan harian) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -431,7 +431,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.22</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.23</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -788,7 +788,7 @@ try {
             </div>
           </div>
 
-          <div v-if="report.items.length">
+          <div v-if="reportType === 'harian' && report.items.length">
             <div class="sec-head" id="report-detail"><h2>Detail transaksi</h2></div>
             <div class="card flush">
               <div class="list-row" v-for="it in visibleReportItems" :key="it.id">
@@ -801,7 +801,7 @@ try {
               </div>
             </div>
           </div>
-          <div class="pager" v-if="reportPageCount > 1">
+          <div class="pager" v-if="reportType === 'harian' && reportPageCount > 1">
             <button class="pg" :disabled="reportPage <= 1" @click="gotoReportPage(reportPage - 1)" aria-label="Halaman sebelumnya">&lsaquo;</button>
             <template v-for="(p, i) in pageList(reportPage, reportPageCount)" :key="i">
               <span class="pg-dots" v-if="p === '…'">&hellip;</span>
@@ -809,7 +809,7 @@ try {
             </template>
             <button class="pg" :disabled="reportPage >= reportPageCount" @click="gotoReportPage(reportPage + 1)" aria-label="Halaman berikutnya">&rsaquo;</button>
           </div>
-          <div class="page-note" v-if="report.itemsTotal">Halaman {{ reportPage }} dari {{ reportPageCount }} &middot; 20 per halaman &middot; {{ report.itemsTotal }} transaksi</div>
+          <div class="page-note" v-if="reportType === 'harian' && report.itemsTotal">Halaman {{ reportPage }} dari {{ reportPageCount }} &middot; 20 per halaman &middot; {{ report.itemsTotal }} transaksi</div>
         </div>
       </section>
 
@@ -1426,7 +1426,10 @@ if (!window.Vue) {
         var seq = ++reportSeq;
         reportLoading.value = true;
         reportErr.value = '';
-        call('getReport', token.value, reportType.value, reportRef.value, 0, 0, '', reportTeam.value).then(function (r) {
+        // v10.23: tahunan tidak perlu semua item (Detail hanya di harian,
+        // akordeon tahunan membuka bulanan) - minta 1 saja supaya ringan.
+        // Analisa + Rincian tetap dihitung server dari seluruh periode.
+        call('getReport', token.value, reportType.value, reportRef.value, 0, reportType.value === 'tahunan' ? 1 : 0, '', reportTeam.value).then(function (r) {
           if (seq !== reportSeq) return; // respons lama, periode sudah pindah lagi
           report.value = r;
           reportPage.value = 1;
