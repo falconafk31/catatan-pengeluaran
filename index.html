@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.20-pages (Rincian akordeon tanggal + Segarkan aplikasi) -->
+<!-- Inputin - Catatan Pengeluaran v10.21-pages (keterangan Segarkan aplikasi: data di server) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -429,7 +429,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.20</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.21</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -581,7 +581,7 @@ try {
           </button>
           <button class="menu-row" @click="refreshApp">
             <span class="mi"><svg class="ic"><use href="#i-refresh"/></svg></span>
-            <span class="mt">Segarkan aplikasi<div class="ms">{{ cacheInfo }}</div></span>
+            <span class="mt">Segarkan aplikasi<div class="ms">Data tersimpan di server. Hanya memperbarui versi aplikasi, tidak menghapus data.</div></span>
           </button>
           <button v-if="showInstallBtn" class="menu-row" @click="installApp">
             <span class="mi"><svg class="ic"><use href="#i-phone"/></svg></span>
@@ -992,12 +992,6 @@ if (!window.Vue) {
         var parts = month.value.split('-');
         if (parts.length < 2) return '';
         return MONTHS_ID[Number(parts[1]) - 1] + ' ' + parts[0];
-      });
-      var cacheInfo = VueApi.computed(function () {
-        var c = readCache(month.value);
-        var n = summary.value ? summary.value.count : 0;
-        if (!c) return 'Belum ada data tersimpan di HP';
-        return 'Data tersimpan di HP: ' + n + ' transaksi ' + monthLabel.value;
       });
       var catList = VueApi.computed(function () {
         var per = summary.value.perCategory || {};
@@ -1697,7 +1691,7 @@ if (!window.Vue) {
       VueApi.onMounted(function () {
         if (token.value) { loggedIn.value = true; boot(); }
       });
-      return { catStrong: catStrong, pctOf: pctOf, expandedId: expandedId, toggleTx: toggleTx, showMore: showMore, showDetails: showDetails, showCatSheet: showCatSheet, shiftMonth: shiftMonth, shiftReport: shiftReport, keyPress: keyPress, keyDel: keyDel, keyClear: keyClear, amountText: amountText, animTotal: animTotal, todayStr: todayStr, yesterdayStr: yesterdayStr, loggedIn: loggedIn, pw: pw, loginBusy: loginBusy, loginErr: loginErr, tab: tab, tabTitle: tabTitle, month: month, monthLabel: monthLabel, summary: summary, catList: catList, items: items, filteredItems: filteredItems, recentItems: recentItems, groupedItems: groupedItems, categories: categories, search: search, filterCat: filterCat, filterTeam: filterTeam, reportTeam: reportTeam, analysis: analysis, cacheInfo: cacheInfo, editingId: editingId, loading: loading, editingCat: editingCat, editCatName: editCatName, newCatName: newCatName, catErr: catErr, confirmDelete: confirmDelete, deleting: deleting, monthCompare: monthCompare, form: form, team: team, saving: saving, saveErr: saveErr, listErr: listErr, historyPage: historyPage, historyPageCount: historyPageCount, gotoHistoryPage: gotoHistoryPage, pageList: pageList, reportPage: reportPage, reportPageCount: reportPageCount, gotoReportPage: gotoReportPage, visibleReportItems: visibleReportItems, openBucket: openBucket, bucketLoading: bucketLoading, showEmptyBuckets: showEmptyBuckets, visibleBuckets: visibleBuckets, emptyBucketCount: emptyBucketCount, bucketLabel: bucketLabel, bucketItems: bucketItems, toggleBucket: toggleBucket, toast: toast, reportType: reportType, reportRef: reportRef, report: report, reportLoading: reportLoading, reportErr: reportErr, pdfBusy: pdfBusy, pdfErr: pdfErr, loadErr: loadErr, theme: theme, toggleTheme: toggleTheme, rupiah: rupiah, catColor: catColor, catIconHtml: catIconHtml, iconSvg: iconSvg, ICON_PATHS: ICON_PATHS, newCatIcon: newCatIcon, editCatIcon: editCatIcon, dayLabel: dayLabel, createdLabel: createdLabel, shortDate: shortDate, barWidth: barWidth, doLogin: doLogin, doLogout: doLogout, refreshApp: refreshApp, installApp: installApp, showInstallBtn: showInstallBtn, refresh: refresh, switchTab: switchTab, goAdd: goAdd, startEdit: startEdit, cancelEdit: cancelEdit, downloadCsv: downloadCsv, startCatEdit: startCatEdit, cancelCatEdit: cancelCatEdit, saveCatEdit: saveCatEdit, addCat: addCat, deleteCat: deleteCat, doSave: doSave, doDelete: doDelete, cancelDelete: cancelDelete, confirmDeleteYes: confirmDeleteYes, onReportType: onReportType, loadReport: loadReport, downloadPdf: downloadPdf };
+      return { catStrong: catStrong, pctOf: pctOf, expandedId: expandedId, toggleTx: toggleTx, showMore: showMore, showDetails: showDetails, showCatSheet: showCatSheet, shiftMonth: shiftMonth, shiftReport: shiftReport, keyPress: keyPress, keyDel: keyDel, keyClear: keyClear, amountText: amountText, animTotal: animTotal, todayStr: todayStr, yesterdayStr: yesterdayStr, loggedIn: loggedIn, pw: pw, loginBusy: loginBusy, loginErr: loginErr, tab: tab, tabTitle: tabTitle, month: month, monthLabel: monthLabel, summary: summary, catList: catList, items: items, filteredItems: filteredItems, recentItems: recentItems, groupedItems: groupedItems, categories: categories, search: search, filterCat: filterCat, filterTeam: filterTeam, reportTeam: reportTeam, analysis: analysis, editingId: editingId, loading: loading, editingCat: editingCat, editCatName: editCatName, newCatName: newCatName, catErr: catErr, confirmDelete: confirmDelete, deleting: deleting, monthCompare: monthCompare, form: form, team: team, saving: saving, saveErr: saveErr, listErr: listErr, historyPage: historyPage, historyPageCount: historyPageCount, gotoHistoryPage: gotoHistoryPage, pageList: pageList, reportPage: reportPage, reportPageCount: reportPageCount, gotoReportPage: gotoReportPage, visibleReportItems: visibleReportItems, openBucket: openBucket, bucketLoading: bucketLoading, showEmptyBuckets: showEmptyBuckets, visibleBuckets: visibleBuckets, emptyBucketCount: emptyBucketCount, bucketLabel: bucketLabel, bucketItems: bucketItems, toggleBucket: toggleBucket, toast: toast, reportType: reportType, reportRef: reportRef, report: report, reportLoading: reportLoading, reportErr: reportErr, pdfBusy: pdfBusy, pdfErr: pdfErr, loadErr: loadErr, theme: theme, toggleTheme: toggleTheme, rupiah: rupiah, catColor: catColor, catIconHtml: catIconHtml, iconSvg: iconSvg, ICON_PATHS: ICON_PATHS, newCatIcon: newCatIcon, editCatIcon: editCatIcon, dayLabel: dayLabel, createdLabel: createdLabel, shortDate: shortDate, barWidth: barWidth, doLogin: doLogin, doLogout: doLogout, refreshApp: refreshApp, installApp: installApp, showInstallBtn: showInstallBtn, refresh: refresh, switchTab: switchTab, goAdd: goAdd, startEdit: startEdit, cancelEdit: cancelEdit, downloadCsv: downloadCsv, startCatEdit: startCatEdit, cancelCatEdit: cancelCatEdit, saveCatEdit: saveCatEdit, addCat: addCat, deleteCat: deleteCat, doSave: doSave, doDelete: doDelete, cancelDelete: cancelDelete, confirmDeleteYes: confirmDeleteYes, onReportType: onReportType, loadReport: loadReport, downloadPdf: downloadPdf };
     }
   }).mount('#app');
 }
