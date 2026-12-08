@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Inputin - Catatan Pengeluaran v10.14-pages (border navy team terpilih) -->
+<!-- Inputin - Catatan Pengeluaran v10.15-pages (urutan team diperbaiki) -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -335,7 +335,7 @@ try {
 </style>
 
 <style>
-/* v10.14 (7 Des 2026): border navy di team terpilih; Team 5 nama, picker 2 baris (Opsi B), tetap pas 1 layar */
+/* v10.15 (8 Des 2026): urutan team SANY 01, XCMG 02, XCMG 03, XCMG 04, Operasional (picker + chip Riwayat + chip Laporan); border navy di team terpilih tetap */
 .add-fit .card { padding: 6px 16px; }
 .add-fit label.lbl { margin: 6px 2px 3px; }
 .add-fit .seg { padding: 3px; gap: 3px; }
@@ -400,7 +400,7 @@ try {
       <div class="topbar-in">
         <button v-if="tab === 'cats'" class="icon-btn flat back" aria-label="Kembali" @click="switchTab('more')"><svg class="ic"><use href="#i-left"/></svg></button>
         <div class="grow">
-          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.14</span></h1>
+          <h1>{{ tabTitle }}<span class="ver" v-if="tab === 'home'">v10.15</span></h1>
           <div class="sub" v-if="tab === 'home'">{{ monthLabel }}</div>
         </div>
         <button v-if="tab === 'add' && editingId" class="btn btn-soft btn-sm" @click="cancelEdit(); switchTab('history')">Batal</button>
@@ -474,8 +474,8 @@ try {
           <label class="lbl" style="margin-top:0">Team</label>
           <div class="seg team-seg">
             <button type="button" :class="{ on: team === 'Team SANY 01' }" @click="team = 'Team SANY 01'">Team SANY 01</button>
-            <button type="button" :class="{ on: team === 'Team XCMG 03' }" @click="team = 'Team XCMG 03'">Team XCMG 03</button>
             <button type="button" :class="{ on: team === 'Team XCMG 02' }" @click="team = 'Team XCMG 02'">Team XCMG 02</button>
+            <button type="button" :class="{ on: team === 'Team XCMG 03' }" @click="team = 'Team XCMG 03'">Team XCMG 03</button>
             <button type="button" :class="{ on: team === 'Team XCMG 04' }" @click="team = 'Team XCMG 04'">Team XCMG 04</button>
             <button type="button" :class="{ on: team === 'Operasional' }" @click="team = 'Operasional'">Operasional</button>
           </div>
@@ -616,8 +616,8 @@ try {
             <div class="chip-scroll">
               <button class="chip" :class="{ on: filterTeam === '' }" @click="filterTeam = ''">Semua</button>
               <button class="chip" :class="{ on: filterTeam === 'Team SANY 01' }" @click="filterTeam = 'Team SANY 01'">Team SANY 01</button>
-              <button class="chip" :class="{ on: filterTeam === 'Team XCMG 03' }" @click="filterTeam = 'Team XCMG 03'">Team XCMG 03</button>
               <button class="chip" :class="{ on: filterTeam === 'Team XCMG 02' }" @click="filterTeam = 'Team XCMG 02'">Team XCMG 02</button>
+              <button class="chip" :class="{ on: filterTeam === 'Team XCMG 03' }" @click="filterTeam = 'Team XCMG 03'">Team XCMG 03</button>
               <button class="chip" :class="{ on: filterTeam === 'Team XCMG 04' }" @click="filterTeam = 'Team XCMG 04'">Team XCMG 04</button>
               <button class="chip" :class="{ on: filterTeam === 'Operasional' }" @click="filterTeam = 'Operasional'">Operasional</button>
             </div>
@@ -680,8 +680,8 @@ try {
         <div class="chip-scroll" style="margin-top:10px">
           <button class="chip" :class="{ on: reportTeam === '' }" @click="reportTeam = ''; loadReport()">Semua team</button>
           <button class="chip" :class="{ on: reportTeam === 'Team SANY 01' }" @click="reportTeam = 'Team SANY 01'; loadReport()">Team SANY 01</button>
-          <button class="chip" :class="{ on: reportTeam === 'Team XCMG 03' }" @click="reportTeam = 'Team XCMG 03'; loadReport()">Team XCMG 03</button>
           <button class="chip" :class="{ on: reportTeam === 'Team XCMG 02' }" @click="reportTeam = 'Team XCMG 02'; loadReport()">Team XCMG 02</button>
+          <button class="chip" :class="{ on: reportTeam === 'Team XCMG 03' }" @click="reportTeam = 'Team XCMG 03'; loadReport()">Team XCMG 03</button>
           <button class="chip" :class="{ on: reportTeam === 'Team XCMG 04' }" @click="reportTeam = 'Team XCMG 04'; loadReport()">Team XCMG 04</button>
           <button class="chip" :class="{ on: reportTeam === 'Operasional' }" @click="reportTeam = 'Operasional'; loadReport()">Operasional</button>
         </div>
